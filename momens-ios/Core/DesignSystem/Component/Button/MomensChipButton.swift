@@ -27,12 +27,12 @@ struct MomensChipButton: View {
 
 #Preview("MomensChipButton - Variants") {
     VStack(alignment: .leading, spacing: 10) {
-        MomensChipButton(label: "All", action: {}, count: 0, type: .white)
-        MomensChipButton(label: "All", action: {}, count: 2, type: .black)
-        MomensChipButton(label: "Decision", action: {}, count: 2, type: .purple)
-        MomensChipButton(label: "Risk", action: {}, count: 2, type: .red)
-        MomensChipButton(label: "Change", action: {}, count: 2, type: .yellow)
-        MomensChipButton(label: "Question", action: {}, count: 2, type: .mint)
+        MomensChipButton(label: MomensSignalFilterType.all.label, action: {}, count: 0, type: .white)
+        MomensChipButton(label: MomensSignalFilterType.all.label, action: {}, count: 2, type: .black)
+        MomensChipButton(label: MomensSignalFilterType.decision.label, action: {}, count: 2, type: .purple)
+        MomensChipButton(label: MomensSignalFilterType.risk.label, action: {}, count: 2, type: .red)
+        MomensChipButton(label: MomensSignalFilterType.change.label, action: {}, count: 2, type: .yellow)
+        MomensChipButton(label: MomensSignalFilterType.question.label, action: {}, count: 2, type: .mint)
     }
     .padding(16)
     .background(MomensColor.gray500)
