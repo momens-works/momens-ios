@@ -56,7 +56,7 @@ final class SignalViewModel {
 
 ### DIContainer 예시
 
-`DIContainer.swift`에는 공용 의존성(네트워크 클라이언트, 저장소, Repository)을 `lazy var`로 두고, 같은 파일 아래에 기능별 `// MARK: - Feature` extension으로 ViewModel 생성 함수를 모읍니다(Kiero-iOS의 `AppDIContainer`와 같은 구조). Swift extension에는 저장 프로퍼티를 추가할 수 없어서, `lazy var`는 클래스 본문에 두고 `makeXxxViewModel()` 함수만 extension에 둡니다.
+`DIContainer.swift`에는 공용 의존성(네트워크 클라이언트, 저장소, Repository)을 `lazy var`로 두고, 같은 파일 아래에 기능별 `// MARK: - Feature` extension으로 ViewModel 생성 함수를 모읍니다. Swift extension에는 저장 프로퍼티를 추가할 수 없어서, `lazy var`는 클래스 본문에 두고 `makeXxxViewModel()` 함수만 extension에 둡니다.
 
 ```swift
 // App/DI/DIContainer.swift

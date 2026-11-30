@@ -35,7 +35,7 @@ final class SignalViewModel {
 
 ### DIContainer Example
 
-`DIContainer.swift` holds the shared dependencies (network client, storage, repositories) as `lazy var`s, followed by the ViewModel factory functions grouped per feature with `// MARK: - Feature` extensions in the same file, like `AppDIContainer` in Kiero-iOS. Swift extensions cannot add stored properties, so the `lazy var`s stay in the class body and only the `makeXxxViewModel()` functions go in the extensions.
+`DIContainer.swift` holds the shared dependencies (network client, storage, repositories) as `lazy var`s, followed by the ViewModel factory functions grouped per feature with `// MARK: - Feature` extensions in the same file. Swift extensions cannot add stored properties, so the `lazy var`s stay in the class body and only the `makeXxxViewModel()` functions go in the extensions.
 
 ```swift
 // App/DI/DIContainer.swift
