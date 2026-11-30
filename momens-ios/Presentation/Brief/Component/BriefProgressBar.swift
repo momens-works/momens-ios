@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct MomensProgressBar: View {
+struct BriefProgressBar: View {
     let progress: Double
 
     private var fraction: Double {
@@ -11,7 +11,7 @@ struct MomensProgressBar: View {
         GeometryReader { proxy in
             Capsule()
                 .fill(MomensColor.white)
-                .frame(width: max(proxy.size.width * fraction, 14))
+                .frame(width: min(proxy.size.width, max(proxy.size.width * fraction, 14)))
                 .overlay(alignment: .trailing) {
                     Circle()
                         .fill(MomensColor.primary50)
@@ -24,10 +24,10 @@ struct MomensProgressBar: View {
     }
 }
 
-#Preview("MomensProgressBar - Variants") {
+#Preview("BriefProgressBar - Variants") {
     VStack(spacing: 24) {
         ForEach(0...10, id: \.self) { step in
-            MomensProgressBar(progress: Double(step) / 10)
+            BriefProgressBar(progress: Double(step) / 10)
         }
     }
     .padding(16)
