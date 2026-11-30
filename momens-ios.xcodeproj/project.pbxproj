@@ -129,12 +129,6 @@
 				Presentation/Project/TaskEdit/Model/.gitkeep,
 				Presentation/Project/TaskEdit/State/.gitkeep,
 				Presentation/Signal/Model/.gitkeep,
-				Presentation/SignIn/Component/.gitkeep,
-				Presentation/SignIn/Model/.gitkeep,
-				Presentation/SignIn/State/.gitkeep,
-				Presentation/Splash/Component/.gitkeep,
-				Presentation/Splash/Model/.gitkeep,
-				Presentation/Splash/State/.gitkeep,
 				Resources/Info.plist,
 			);
 			target = 2444EA483052D2050008B8AE /* momens-ios */;
