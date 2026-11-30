@@ -32,7 +32,7 @@ struct MomensModal: View {
             HStack(spacing: 8) {
                 MomensCtaButton(action: onCancel, type: .cancel) {
                     Text(cancelText)
-                        .foregroundStyle(MomensColor.gray700)
+                        .foregroundStyle(MomensColor.white)
                         .momensFont(.bodyB16)
                 }
 
