@@ -8,7 +8,7 @@ struct BriefNavigationStack: View {
         @Bindable var coordinator = coordinator
 
         NavigationStack(path: $coordinator.briefPath) {
-            NavigationPlaceholderView(title: "브리프")
+            BriefView(viewModel: container.makeBriefViewModel())
                 .navigationDestination(for: BriefRoute.self) { route in
                     switch route {
                     case .detail:

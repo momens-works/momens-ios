@@ -1,0 +1,14 @@
+import SwiftUI
+
+struct BriefView: View {
+    @State private var viewModel: BriefViewModel
+
+    init(viewModel: BriefViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        BriefScreen(uiState: viewModel.uiState, onProfileTap: {})
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
