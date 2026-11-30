@@ -11,9 +11,10 @@ struct MomensModal: View {
     var body: some View {
         VStack(spacing: 18) {
             VStack(spacing: 8) {
-                Image(.icWarning)
+                Image(.icModalWarning)
                     .resizable()
                     .scaledToFit()
+                    .padding(4)
                     .frame(width: 48, height: 48)
                     .accessibilityHidden(true)
 
