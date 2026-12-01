@@ -1,5 +1,5 @@
 struct BriefSignalItemUiModel: Identifiable, Equatable {
     let id: String
-    let type: BriefSignalSummaryFilterType
+    let type: MomensSignalTagType
     let title: String
 }

@@ -127,7 +127,7 @@ private struct BriefDropdownRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            MomensDot(size: 6, color: item.type.signalColor)
+            MomensDot(size: 6, color: item.type.color)
 
             Text(item.title)
                 .momensFont(.captionB11)
