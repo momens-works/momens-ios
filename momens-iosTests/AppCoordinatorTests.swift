@@ -4,6 +4,7 @@
 //
 
 @testable import momens_ios
+import Observation
 import SwiftUI
 import UIKit
 import XCTest
@@ -135,5 +136,119 @@ final class TaskEditCompletionRuleInputTests: XCTestCase {
         XCTAssertEqual(view.text, initial)
         XCTAssertEqual(state.text, initial)
         XCTAssertEqual(view.selectedRange, NSRange(location: 0, length: 0))
+        assertCompletionRuleTypography(view)
+    }
+}
+
+final class TaskEditCompletionRuleRenderingTests: XCTestCase {
+    @Observable
+    fileprivate final class State {
+        var text: String
+        var isChecked: Bool
+
+        init(text: String, isChecked: Bool = false) {
+            self.text = text
+            self.isChecked = isChecked
+        }
+    }
+
+    private struct Content: View {
+        let state: State
+
+        var body: some View {
+            TaskEditCompletionRuleBox(
+                text: Binding(get: { state.text }, set: { state.text = $0 }),
+                isChecked: Binding(get: { state.isChecked }, set: { state.isChecked = $0 }),
+                onDeleteTap: {},
+                onDragStart: {},
+                onDragChanged: { _ in },
+                onDragEnded: {}
+            )
+        }
+    }
+
+    private struct Fixture {
+        let window: UIWindow
+        let host: UIHostingController<Content>
+        let input: UITextView
+    }
+
+    private func makeBox(_ state: State) throws -> Fixture {
+        let host = UIHostingController(rootView: Content(state: state))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 343, height: 200))
+        window.rootViewController = host
+        window.isHidden = false
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        let input = try XCTUnwrap(findTextView(in: host.view))
+        addTeardownBlock {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        return Fixture(window: window, host: host, input: input)
+    }
+
+    private func findTextView(in view: UIView) -> UITextView? {
+        if let input = view as? UITextView { return input }
+        return view.subviews.lazy.compactMap { self.findTextView(in: $0) }.first
+    }
+
+    private func waitUntil(_ condition: @escaping () -> Bool) {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+        wait(for: [expectation], timeout: 2)
+    }
+
+    func testInitialTextHasTypography() throws {
+        let fixture = try makeBox(State(text: "첫 번째 줄\n두 번째 줄"))
+
+        assertCompletionRuleTypography(fixture.input)
+    }
+
+    func testExternalTextUpdatePreservesTypography() throws {
+        let state = State(text: "기존 기준")
+        let fixture = try makeBox(state)
+
+        state.text = "수정한 기준\n두 번째 줄"
+        waitUntil { fixture.input.text == state.text }
+
+        assertCompletionRuleTypography(fixture.input)
+    }
+
+    func testEmptyRulePreservesCheckedStateAfterInitialAndParentUpdates() throws {
+        let state = State(text: " \n", isChecked: true)
+        let fixture = try makeBox(state)
+        XCTAssertTrue(state.isChecked)
+
+        state.isChecked = false
+        fixture.host.rootView = Content(state: state)
+        fixture.host.view.layoutIfNeeded()
+        XCTAssertFalse(state.isChecked)
+        state.isChecked = true
+        fixture.host.rootView = Content(state: state)
+        fixture.host.view.layoutIfNeeded()
+        XCTAssertTrue(state.isChecked)
+
+        state.text = "완료 기준"
+        waitUntil { fixture.input.text == state.text }
+        XCTAssertTrue(state.isChecked)
+
+        state.text = " \n"
+        waitUntil { fixture.input.text == state.text }
+        XCTAssertTrue(state.isChecked)
+    }
+}
+
+private func assertCompletionRuleTypography(_ view: UITextView, file: StaticString = #filePath, line: UInt = #line) {
+    let typography = MomensTypography.bodyM12
+    let attributes = view.attributedText.attributes(at: 0, effectiveRange: nil)
+    for attributes in [attributes, view.typingAttributes] {
+        let paragraph = attributes[.paragraphStyle] as? NSParagraphStyle
+        XCTAssertEqual(paragraph?.lineSpacing, typography.uiLineHeight - typography.uiFont.lineHeight,
+                       file: file, line: line)
+        XCTAssertEqual(paragraph?.minimumLineHeight, 0, file: file, line: line)
+        XCTAssertEqual(paragraph?.maximumLineHeight, 0, file: file, line: line)
+        XCTAssertEqual((attributes[.kern] as? NSNumber)?.doubleValue, Double(typography.tracking),
+                       file: file, line: line)
+        XCTAssertEqual(attributes[.font] as? UIFont, typography.uiFont, file: file, line: line)
     }
 }

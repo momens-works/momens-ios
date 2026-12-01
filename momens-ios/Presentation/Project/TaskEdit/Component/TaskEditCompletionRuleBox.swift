@@ -11,16 +11,11 @@ struct TaskEditCompletionRuleBox: View {
 
     @State private var isTextFocused = false
 
-    private var isEmpty: Bool {
-        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
     var body: some View {
         HStack(spacing: 12) {
             TaskEditDragHandle()
                 .frame(maxHeight: .infinity)
-                .padding(.vertical, 3)
-                .frame(width: 24)
+                .padding(.horizontal, 11)
                 .contentShape(Rectangle())
                 .modifier(TaskEditDragHandler(
                     onDragStart: {
@@ -30,6 +25,7 @@ struct TaskEditCompletionRuleBox: View {
                     onDragChanged: onDragChanged,
                     onDragEnded: onDragEnded
                 ))
+                .padding(.horizontal, -11)
 
             HStack(spacing: 8) {
                 Button {
@@ -40,8 +36,7 @@ struct TaskEditCompletionRuleBox: View {
                         .frame(width: 24, height: 24)
                         .foregroundStyle(isChecked ? MomensColor.primary50 : MomensColor.gray300)
                 }
-                .buttonStyle(MomensButtonStyle())
-                .disabled(isEmpty)
+                .buttonStyle(MomensNoEffectButtonStyle())
 
                 TaskEditCompletionRuleInput(
                     text: $text,
@@ -59,7 +54,7 @@ struct TaskEditCompletionRuleBox: View {
                     .frame(width: 14, height: 14)
                     .foregroundStyle(MomensColor.gray900)
             }
-            .buttonStyle(MomensButtonStyle())
+            .buttonStyle(MomensNoEffectButtonStyle())
             .accessibilityLabel("완료 조건 삭제")
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -69,11 +64,6 @@ struct TaskEditCompletionRuleBox: View {
             MomensColor.gray100,
             in: RoundedRectangle(cornerRadius: 8)
         )
-        .onChange(of: isEmpty) { _, isEmpty in
-            if isEmpty {
-                isChecked = false
-            }
-        }
     }
 }
 

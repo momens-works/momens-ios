@@ -7,6 +7,18 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
 
     static let maximumCount = 50
 
+    private static var textAttributes: [NSAttributedString.Key: Any] {
+        let typography = MomensTypography.bodyM12
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = typography.uiLineHeight - typography.uiFont.lineHeight
+        return [
+            .font: typography.uiFont,
+            .foregroundColor: UIColor(MomensColor.gray800),
+            .kern: typography.tracking,
+            .paragraphStyle: paragraph
+        ]
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
     }
@@ -14,15 +26,6 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         let typography = MomensTypography.bodyM12
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.minimumLineHeight = typography.uiLineHeight
-        paragraph.maximumLineHeight = typography.uiLineHeight
-        view.typingAttributes = [
-            .font: typography.uiFont,
-            .foregroundColor: UIColor(MomensColor.gray800),
-            .kern: typography.tracking,
-            .paragraphStyle: paragraph
-        ]
         view.font = typography.uiFont
         view.textColor = UIColor(MomensColor.gray800)
         view.backgroundColor = .clear
@@ -31,11 +34,11 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
         view.textContainerInset = .zero
         view.textContainer.lineFragmentPadding = 0
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        view.text = text
+        context.coordinator.updateText(text, in: view)
         view.delegate = context.coordinator
 
         let placeholder = context.coordinator.placeholder
-        placeholder.text = "완료 기준을 기재해주세요"
+        placeholder.text = "완료기준을 입력해주세요"
         placeholder.font = typography.uiFont
         placeholder.textColor = UIColor(MomensColor.gray300)
         placeholder.isUserInteractionEnabled = false
@@ -55,7 +58,7 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
         // SwiftUI updates must not overwrite the keyboard's unfinished composition.
         if view.markedTextRange == nil, view.text != text {
             coordinator.isSynchronizing = true
-            view.text = text
+            coordinator.updateText(text, in: view)
             coordinator.accept(view)
             coordinator.isSynchronizing = false
         }
@@ -131,7 +134,7 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
             } else {
                 // Reject an over-limit commit; preserve the original text and cursor.
                 isSynchronizing = true
-                view.text = acceptedText
+                updateText(acceptedText, in: view)
                 view.selectedRange = acceptedSelection
                 placeholder.isHidden = !acceptedText.isEmpty
                 isSynchronizing = false
@@ -141,6 +144,12 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
         func accept(_ view: UITextView) {
             acceptedText = view.text
             acceptedSelection = view.selectedRange
+        }
+
+        func updateText(_ text: String, in view: UITextView) {
+            let attributes = TaskEditCompletionRuleInput.textAttributes
+            view.attributedText = NSAttributedString(string: text, attributes: attributes)
+            view.typingAttributes = attributes
         }
     }
 }
