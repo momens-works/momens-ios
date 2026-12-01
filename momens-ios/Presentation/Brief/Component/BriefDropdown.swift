@@ -5,9 +5,8 @@ struct BriefDropdown: View {
     let hasMore: Bool
     let canLoadMore: Bool
     let isExpanded: Bool
-    let onMoreClick: () -> Void
+    let onExpandedChange: (Bool) -> Void
     let onLoadMore: () -> Void
-    let onFoldClick: () -> Void
 
     @State private var rowsHeight: CGFloat?
     @State private var extraHeight: CGFloat?
@@ -26,7 +25,7 @@ struct BriefDropdown: View {
     }
 
     private var showToggleButton: Bool {
-        hasMore || isExpanded || !expandableItems.isEmpty
+        hasMore || isExpanded || items.count > Self.maxVisibleCount
     }
 
     private var viewportHeight: CGFloat? {
@@ -112,11 +111,7 @@ struct BriefDropdown: View {
         .padding(.vertical, 8)
         .contentShape(.rect)
         .onTapGesture {
-            if isExpanded {
-                onFoldClick()
-            } else {
-                onMoreClick()
-            }
+            onExpandedChange(!isExpanded)
         }
         .accessibilityAddTraits(.isButton)
     }
@@ -161,9 +156,8 @@ private struct BriefDropdownPreview: View {
                 hasMore: false,
                 canLoadMore: false,
                 isExpanded: isTwoItemExpanded,
-                onMoreClick: { isTwoItemExpanded = true },
-                onLoadMore: {},
-                onFoldClick: { isTwoItemExpanded = false }
+                onExpandedChange: { isTwoItemExpanded = $0 },
+                onLoadMore: {}
             )
 
             BriefDropdown(
@@ -171,9 +165,8 @@ private struct BriefDropdownPreview: View {
                 hasMore: true,
                 canLoadMore: false,
                 isExpanded: isManyItemExpanded,
-                onMoreClick: { isManyItemExpanded = true },
-                onLoadMore: {},
-                onFoldClick: { isManyItemExpanded = false }
+                onExpandedChange: { isManyItemExpanded = $0 },
+                onLoadMore: {}
             )
         }
         .padding(16)
