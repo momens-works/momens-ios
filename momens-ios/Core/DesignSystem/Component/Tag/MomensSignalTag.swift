@@ -2,10 +2,11 @@ import SwiftUI
 
 struct MomensSignalTag: View {
     let type: MomensSignalTagType
+    var typography: MomensTypography = .captionB11
 
     var body: some View {
         Text(type.label)
-            .momensFont(.captionB11)
+            .momensFont(typography)
             .foregroundStyle(MomensColor.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 1)
