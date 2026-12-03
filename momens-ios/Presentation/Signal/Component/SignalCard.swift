@@ -13,7 +13,6 @@ struct SignalCard: View {
                     MomensSignalTag(type: type, typography: .captionB10)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        // 제목과 요약은 말줄임표를 덧붙이지 않고 최대 40자까지 표시합니다.
                         Text(String(title.prefix(40)))
                             .momensFont(.bodyB14)
                             .foregroundStyle(MomensColor.black)
