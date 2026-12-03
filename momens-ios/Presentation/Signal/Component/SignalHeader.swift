@@ -29,3 +29,9 @@ struct SignalPageTitle: View {
         .background(MomensColor.uiBackground)
     }
 }
+
+#Preview("Page Title - Signal Header") {
+    SignalPageTitle(
+        onProfileClick: {}
+    )
+}
