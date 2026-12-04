@@ -15,6 +15,7 @@ struct BriefDropdown: View {
     private static let maxVisibleCount = 3
     private static let maxExpandedVisibleCount = 5
     private static let contentVerticalPadding: CGFloat = 16
+    private static let rowSpacing: CGFloat = 12
     private static let toggleAnimation: Animation = .spring(response: 0.3, dampingFraction: 1)
 
     private var defaultItems: [BriefSignalItemUiModel] {
@@ -50,7 +51,7 @@ struct BriefDropdown: View {
         VStack(spacing: 0) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: Self.rowSpacing) {
                         ForEach(defaultItems) { BriefDropdownRow(item: $0) }
                     }
                     .onGeometryChange(
@@ -99,11 +100,11 @@ struct BriefDropdown: View {
     }
 
     private var expandableRows: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Self.rowSpacing) {
+            VStack(alignment: .leading, spacing: Self.rowSpacing) {
                 ForEach(leadingExtraItems) { BriefDropdownRow(item: $0) }
             }
-            .padding(.top, expandableItems.isEmpty ? 0 : 16)
+            .padding(.top, expandableItems.isEmpty ? 0 : Self.rowSpacing)
             .onGeometryChange(
                 for: CGFloat.self,
                 of: { $0.size.height },
