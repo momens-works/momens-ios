@@ -96,7 +96,6 @@ struct BriefDropdown: View {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(MomensColor.gray100, lineWidth: 1)
         }
-        .animation(Self.toggleAnimation, value: isExpanded)
     }
 
     private var expandableRows: some View {
@@ -133,7 +132,9 @@ struct BriefDropdown: View {
         .padding(.vertical, 8)
         .contentShape(.rect)
         .onTapGesture {
-            onExpandedChange(!isExpanded)
+            withAnimation(Self.toggleAnimation) {
+                onExpandedChange(!isExpanded)
+            }
         }
         .accessibilityAddTraits(.isButton)
     }
