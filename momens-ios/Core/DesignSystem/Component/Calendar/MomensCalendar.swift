@@ -32,9 +32,9 @@ struct MomensCalendar: View {
 
     private var dateGrid: some View {
         VStack(spacing: 0) {
-            ForEach(Array(month.weeks.enumerated()), id: \.offset) { _, week in
+            ForEach(month.weeks, id: \.self) { week in
                 HStack(spacing: 0) {
-                    ForEach(Array(week.enumerated()), id: \.offset) { _, day in
+                    ForEach(week, id: \.self) { day in
                         Color.clear
                             .aspectRatio(1, contentMode: .fit)
                             .overlay {
