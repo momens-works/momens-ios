@@ -10,9 +10,10 @@ struct BriefDropdown: View {
 
     @State private var rowsHeight: CGFloat?
     @State private var extraHeight: CGFloat?
+    @State private var leadingExtraHeight: CGFloat?
 
     private static let maxVisibleCount = 3
-    private static let contentMaxHeight: CGFloat = 156
+    private static let maxExpandedVisibleCount = 5
     private static let contentVerticalPadding: CGFloat = 16
     private static let toggleAnimation: Animation = .spring(response: 0.3, dampingFraction: 1)
 
@@ -24,14 +25,25 @@ struct BriefDropdown: View {
         Array(items.dropFirst(Self.maxVisibleCount))
     }
 
+    private var leadingExtraItems: [BriefSignalItemUiModel] {
+        Array(expandableItems.prefix(Self.maxExpandedVisibleCount - Self.maxVisibleCount))
+    }
+
+    private var overflowItems: [BriefSignalItemUiModel] {
+        Array(items.dropFirst(Self.maxExpandedVisibleCount))
+    }
+
     private var showToggleButton: Bool {
         hasMore || isExpanded || items.count > Self.maxVisibleCount
     }
 
+    private var isScrollable: Bool {
+        items.count > Self.maxExpandedVisibleCount
+    }
+
     private var viewportHeight: CGFloat? {
-        guard let rowsHeight, let extraHeight else { return nil }
-        let contentHeight = rowsHeight + (isExpanded ? extraHeight : 0) + Self.contentVerticalPadding * 2
-        return min(contentHeight, Self.contentMaxHeight)
+        guard let rowsHeight, let leadingExtraHeight else { return nil }
+        return rowsHeight + (isExpanded ? leadingExtraHeight : 0) + Self.contentVerticalPadding * 2
     }
 
     var body: some View {
@@ -68,6 +80,7 @@ struct BriefDropdown: View {
                 .padding(.vertical, Self.contentVerticalPadding)
             }
             .frame(height: viewportHeight)
+            .scrollDisabled(!isScrollable)
             .scrollBounceBehavior(.basedOnSize)
 
             if showToggleButton {
@@ -88,9 +101,18 @@ struct BriefDropdown: View {
 
     private var expandableRows: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(expandableItems) { BriefDropdownRow(item: $0) }
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(leadingExtraItems) { BriefDropdownRow(item: $0) }
+            }
+            .padding(.top, expandableItems.isEmpty ? 0 : 16)
+            .onGeometryChange(
+                for: CGFloat.self,
+                of: { $0.size.height },
+                action: { leadingExtraHeight = $0 }
+            )
+
+            ForEach(overflowItems) { BriefDropdownRow(item: $0) }
         }
-        .padding(.top, expandableItems.isEmpty ? 0 : 16)
         .fixedSize(horizontal: false, vertical: true)
     }
 
