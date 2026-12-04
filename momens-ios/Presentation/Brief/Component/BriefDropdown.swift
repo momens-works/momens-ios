@@ -156,41 +156,59 @@ private struct BriefDropdownRow: View {
     }
 }
 
+private struct BriefDropdownPreviewCase: View {
+    let title: String
+    let items: [BriefSignalItemUiModel]
+    @State var isExpanded: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .momensFont(.captionB11)
+                .foregroundStyle(MomensColor.gray800)
+
+            BriefDropdown(
+                items: items,
+                hasMore: false,
+                canLoadMore: false,
+                isExpanded: isExpanded,
+                onExpandedChange: { isExpanded = $0 },
+                onLoadMore: {}
+            )
+        }
+    }
+}
+
 private struct BriefDropdownPreview: View {
-    @State private var isTwoItemExpanded = false
-    @State private var isManyItemExpanded = false
-
-    private let twoItems = [
-        BriefSignalItemUiModel(id: "1", type: .decision, title: "소셜 로그인은 MVP 범위에서 제외"),
-        BriefSignalItemUiModel(id: "2", type: .decision, title: "회원가입 MVP 범위 1차 확정")
-    ]
-
-    private let manyItems = [
+    private let items = [
         BriefSignalItemUiModel(id: "1", type: .decision, title: "소셜 로그인은 MVP 범위에서 제외"),
         BriefSignalItemUiModel(id: "2", type: .decision, title: "회원가입 MVP 범위 1차 확정"),
         BriefSignalItemUiModel(id: "3", type: .risk, title: "Android13+ 권한 요청 플로우 이탈 가능성"),
         BriefSignalItemUiModel(id: "4", type: .question, title: "푸시 알림 정책 논의 필요"),
-        BriefSignalItemUiModel(id: "5", type: .question, title: "로그인 유지 기간 결정 필요")
+        BriefSignalItemUiModel(id: "5", type: .question, title: "로그인 유지 기간 결정 필요"),
+        BriefSignalItemUiModel(id: "6", type: .change, title: "온보딩 화면 순서 변경"),
+        BriefSignalItemUiModel(id: "7", type: .risk, title: "이메일 인증 메일 지연 가능성"),
+        BriefSignalItemUiModel(id: "8", type: .change, title: "회원가입 입력 항목 축소")
     ]
 
     var body: some View {
         VStack(spacing: 24) {
-            BriefDropdown(
-                items: twoItems,
-                hasMore: false,
-                canLoadMore: false,
-                isExpanded: isTwoItemExpanded,
-                onExpandedChange: { isTwoItemExpanded = $0 },
-                onLoadMore: {}
+            BriefDropdownPreviewCase(
+                title: "3개 이하 - 더보기 없음",
+                items: Array(items.prefix(3)),
+                isExpanded: false
             )
 
-            BriefDropdown(
-                items: manyItems,
-                hasMore: true,
-                canLoadMore: false,
-                isExpanded: isManyItemExpanded,
-                onExpandedChange: { isManyItemExpanded = $0 },
-                onLoadMore: {}
+            BriefDropdownPreviewCase(
+                title: "4~5개 - 펼치면 전부 표시",
+                items: Array(items.prefix(5)),
+                isExpanded: true
+            )
+
+            BriefDropdownPreviewCase(
+                title: "6개 이상 - 5개 표시 후 스크롤",
+                items: items,
+                isExpanded: true
             )
         }
         .padding(16)
