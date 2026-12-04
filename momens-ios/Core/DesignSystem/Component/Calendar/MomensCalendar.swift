@@ -17,14 +17,14 @@ struct MomensCalendar: View {
             Rectangle()
                 .fill(MomensColor.gray200)
                 .frame(height: 1)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 22)
                 .padding(.top, 4)
 
             CalendarWeekdayHeader()
                 .padding(.top, 3)
 
             dateGrid
-                .padding(.horizontal, 13)
+                .padding(.horizontal, 14)
                 .padding(.top, 4)
         }
         .background(MomensColor.white)
@@ -75,7 +75,7 @@ private struct CalendarMonthHeader: View {
             arrowButton(label: "이전 달", months: -1)
 
             Text(title)
-                .momensFont(.bodyB14)
+                .momensFont(.bodyB16)
                 .foregroundStyle(MomensColor.gray900)
                 .frame(maxWidth: .infinity)
 
@@ -109,13 +109,13 @@ private struct CalendarWeekdayHeader: View {
         HStack(spacing: 0) {
             ForEach(weekdays, id: \.self) { weekday in
                 Text(weekday)
-                    .momensFont(.captionM10)
+                    .momensFont(.captionM11)
                     .foregroundStyle(color(for: weekday))
                     .frame(maxWidth: .infinity)
             }
         }
         .frame(height: 30)
-        .padding(.horizontal, 13)
+        .padding(.horizontal, 14)
     }
 
     private func color(for weekday: String) -> Color {
