@@ -26,8 +26,6 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         let typography = MomensTypography.bodyM12
-        view.font = typography.uiFont
-        view.textColor = UIColor(MomensColor.gray800)
         view.backgroundColor = .clear
         view.tintColor = UIColor(MomensColor.gray800)
         view.isScrollEnabled = false
@@ -38,7 +36,7 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
         view.delegate = context.coordinator
 
         let placeholder = context.coordinator.placeholder
-        placeholder.text = "완료기준을 입력해주세요"
+        placeholder.text = "완료기준을 입력해주세요."
         placeholder.font = typography.uiFont
         placeholder.textColor = UIColor(MomensColor.gray300)
         placeholder.isUserInteractionEnabled = false
@@ -55,7 +53,6 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
     func updateUIView(_ view: UITextView, context: Context) {
         let coordinator = context.coordinator
         coordinator.parent = self
-        // SwiftUI updates must not overwrite the keyboard's unfinished composition.
         if view.markedTextRange == nil, view.text != text {
             coordinator.isSynchronizing = true
             coordinator.updateText(text, in: view)
@@ -126,18 +123,18 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
             placeholder.isHidden = !view.text.isEmpty
             view.invalidateIntrinsicContentSize()
             guard view.markedTextRange == nil else { return }
-            if view.text.count <= TaskEditCompletionRuleInput.maximumCount {
-                accept(view)
-                if parent.text != view.text {
-                    parent.text = view.text
-                }
-            } else {
+            if view.text.count > TaskEditCompletionRuleInput.maximumCount {
                 // Reject an over-limit commit; preserve the original text and cursor.
                 isSynchronizing = true
                 updateText(acceptedText, in: view)
                 view.selectedRange = acceptedSelection
                 placeholder.isHidden = !acceptedText.isEmpty
                 isSynchronizing = false
+                return
+            }
+            accept(view)
+            if parent.text != view.text {
+                parent.text = view.text
             }
         }
 
