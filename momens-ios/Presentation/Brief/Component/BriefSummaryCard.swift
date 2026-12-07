@@ -18,7 +18,7 @@ struct BriefSummaryCard: View {
 
             VStack(spacing: 4) {
                 HStack {
-                    label(
+                    summaryLabel(
                         "목표",
                         value: targetDate ?? "-",
                         labelColor: MomensColor.gray100,
@@ -27,7 +27,7 @@ struct BriefSummaryCard: View {
 
                     Spacer()
 
-                    label(
+                    summaryLabel(
                         "진행률",
                         value: "\(progressPercent)%",
                         labelColor: MomensColor.white,
@@ -47,7 +47,7 @@ struct BriefSummaryCard: View {
         .background(MomensColor.primary100, in: .rect(cornerRadius: 8))
     }
 
-    private func label(_ title: String, value: String, labelColor: Color, valueColor: Color) -> some View {
+    private func summaryLabel(_ title: String, value: String, labelColor: Color, valueColor: Color) -> some View {
         HStack(spacing: 2) {
             Text(title)
                 .foregroundStyle(labelColor)
