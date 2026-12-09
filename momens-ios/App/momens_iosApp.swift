@@ -5,6 +5,7 @@
 //  Created by seung on 9/10/26.
 //
 
+import GoogleSignIn
 import SwiftUI
 
 @main
@@ -16,6 +17,9 @@ struct MomensIOSApp: App {
         WindowGroup {
             AppRootView(container: container)
                 .environment(appCoordinator)
+                .onOpenURL { url in
+                    GIDSignIn.sharedInstance.handle(url)
+                }
         }
     }
 }
