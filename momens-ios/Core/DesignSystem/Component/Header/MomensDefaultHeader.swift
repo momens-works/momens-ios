@@ -19,9 +19,16 @@ struct MomensDefaultHeader: View {
             Button(action: onProfileClick) {
                 KFImage(avatar)
                     .placeholder {
-                        Image("ic_person")
-                            .renderingMode(.template)
-                            .foregroundStyle(MomensColor.white)
+                        Circle()
+                            .fill(MomensColor.primary50)
+                            .frame(width: 30, height: 30)
+                            .overlay {
+                                Image("ic_person")
+                                    .resizable()
+                                    .renderingMode(.template)
+                                    .foregroundStyle(MomensColor.white)
+                                    .frame(width: 21.176, height: 21.176)
+                            }
                     }
                     .resizable()
                     .scaledToFill()
@@ -34,7 +41,7 @@ struct MomensDefaultHeader: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 5)
         .frame(maxWidth: .infinity)
         .background(backgroundColor)
     }

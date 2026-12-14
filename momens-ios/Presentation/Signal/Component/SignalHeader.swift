@@ -5,7 +5,7 @@ struct SignalPageTitle: View {
     var avatarUrl: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             MomensDefaultHeader(
                 onProfileClick: onProfileClick,
                 backgroundColor: MomensColor.uiBackground,
@@ -24,7 +24,6 @@ struct SignalPageTitle: View {
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
-            .padding(.bottom, 12)
         }
         .background(MomensColor.uiBackground)
     }
