@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SignalPageTitle: View {
+struct SignalHeader: View {
     let onProfileClick: () -> Void
     var avatarUrl: String?
 
@@ -29,8 +29,8 @@ struct SignalPageTitle: View {
     }
 }
 
-#Preview("Page Title - Signal Header") {
-    SignalPageTitle(
+#Preview("Signal Header") {
+    SignalHeader(
         onProfileClick: {}
     )
 }
