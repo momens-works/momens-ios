@@ -38,7 +38,7 @@ struct MomensDefaultHeader: View {
                     .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(MomensNoEffectButtonStyle())
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 5)
