@@ -12,6 +12,9 @@ struct SignalFilterHeader: View {
     let onFilterTap: (MomensSignalFilterType) -> Void
     let onSortTap: () -> Void
 
+    // 브리프랑 순서가 다름 ,, 물어봐야지 ,,
+    private let filterOrder: [MomensSignalFilterType] = [.all, .risk, .question, .change, .decision]
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
@@ -31,10 +34,20 @@ struct SignalFilterHeader: View {
             MomensColor.gray200
                 .frame(height: 1)
 
-            SignalFilterChips(
-                selectedFilter: selectedFilter,
-                onFilterTap: onFilterTap
-            )
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(filterOrder, id: \.self) { filter in
+                        SignalFilterChipButton(
+                            filter: filter,
+                            isSelected: selectedFilter == filter,
+                            action: { onFilterTap(filter) }
+                        )
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+            .scrollIndicators(.hidden)
         }
         .background(MomensColor.uiBackground)
     }
