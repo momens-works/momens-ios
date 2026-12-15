@@ -53,8 +53,7 @@ struct SignalCard: View {
             )
             .contentShape(.rect(cornerRadius: 8))
         }
-        // MOM-1166이 develop에 병합되면 MomensNoEffectButtonStyle로 교체해야 합니다.
-        .buttonStyle(.plain)
+        .buttonStyle(MomensNoEffectButtonStyle())
     }
 }
 
