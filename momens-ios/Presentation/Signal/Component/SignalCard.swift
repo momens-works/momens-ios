@@ -24,18 +24,13 @@ struct SignalCard: View {
                             .momensFont(.bodyB14)
                             .foregroundStyle(MomensColor.black)
                             .lineLimit(2)
-                            .fixedSize(
-                                horizontal: false, vertical: true
-                            )
 
                         Text(impact)
                             .momensFont(.bodyM12)
                             .foregroundStyle(MomensColor.gray500)
                             .lineLimit(2)
-                            .fixedSize(
-                                horizontal: false, vertical: true
-                            )
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 HStack(spacing: 0) {
@@ -50,6 +45,7 @@ struct SignalCard: View {
                 .momensFont(.captionM10)
                 .foregroundStyle(MomensColor.gray300)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(
                 MomensColor.white,
@@ -78,7 +74,7 @@ struct SignalCard: View {
             }
         }
         .padding(20)
-        .frame(width: 320)
+        .frame(width: 360)
     }
     .background(MomensColor.uiBackground)
 }
