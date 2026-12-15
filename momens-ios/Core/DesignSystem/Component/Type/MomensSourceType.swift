@@ -1,4 +1,4 @@
-enum MomensSourceType: CaseIterable {
+enum MomensSourceType: CaseIterable, Equatable {
     case slack
     case github
     case figma
@@ -10,6 +10,15 @@ enum MomensSourceType: CaseIterable {
         case .github: "깃헙"
         case .figma: "피그마"
         case .file: "파일"
+        }
+    }
+
+    var displayName: String {
+        switch self {
+        case .slack: "Slack"
+        case .github: "GitHub"
+        case .figma: "Figma"
+        case .file: "File"
         }
     }
 

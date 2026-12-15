@@ -5,7 +5,7 @@ struct MomensSignalTag: View {
 
     var body: some View {
         Text(type.label)
-            .momensFont(.captionB11)
+            .momensFont(.captionB10)
             .foregroundStyle(MomensColor.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 1)
