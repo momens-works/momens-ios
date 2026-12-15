@@ -17,7 +17,7 @@ nonisolated final class AuthInterceptor: RequestInterceptor, @unchecked Sendable
     ) {
         var request = urlRequest
         if let accessToken = tokenStore.accessToken {
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+            request.setValue("Bearer \(accessToken.value)", forHTTPHeaderField: "Authorization")
         }
         completion(.success(request))
     }
@@ -34,7 +34,7 @@ nonisolated final class AuthInterceptor: RequestInterceptor, @unchecked Sendable
         }
 
         let usedAuthorization = request.request?.value(forHTTPHeaderField: "Authorization")
-        if let currentToken = tokenStore.accessToken, usedAuthorization != "Bearer \(currentToken)" {
+        if let currentToken = tokenStore.accessToken, usedAuthorization != "Bearer \(currentToken.value)" {
             completion(.retry)
             return
         }

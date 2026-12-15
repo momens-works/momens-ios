@@ -10,7 +10,7 @@ final class APIClientAuthTests: XCTestCase {
     }
 
     func testUnauthorizedRefreshesTokenAndRetries() async throws {
-        let tokenStore = FakeTokenStore(accessToken: "old", refreshToken: "r1")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("old"), refreshToken: RefreshToken("r1"))
         StubURLProtocol.setHandler { request in
             switch request.value(forHTTPHeaderField: "Authorization") {
             case "Bearer new":
@@ -21,7 +21,7 @@ final class APIClientAuthTests: XCTestCase {
         }
 
         let refresher = FakeTokenRefresher {
-            tokenStore.save(accessToken: "new", refreshToken: "r2")
+            tokenStore.save(accessToken: AccessToken("new"), refreshToken: RefreshToken("r2"))
             return true
         }
         let client = makeClient(tokenStore: tokenStore, refresher: refresher)
@@ -29,14 +29,14 @@ final class APIClientAuthTests: XCTestCase {
         let response: PingResponse = try await client.request(TestAPI.ping)
 
         XCTAssertEqual(response.value, "ok")
-        XCTAssertEqual(tokenStore.accessToken, "new")
-        XCTAssertEqual(tokenStore.refreshToken, "r2")
+        XCTAssertEqual(tokenStore.accessToken, AccessToken("new"))
+        XCTAssertEqual(tokenStore.refreshToken, RefreshToken("r2"))
         XCTAssertEqual(refresher.callCount, 1)
         XCTAssertEqual(StubURLProtocol.paths, ["/api/ping", "/api/ping"])
     }
 
     func testRefreshFailureClearsTokensAndThrowsUnauthorized() async {
-        let tokenStore = FakeTokenStore(accessToken: "old", refreshToken: "r1")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("old"), refreshToken: RefreshToken("r1"))
         StubURLProtocol.setHandler { _ in (401, "{}") }
         let refresher = FakeTokenRefresher {
             tokenStore.clear()
@@ -57,7 +57,7 @@ final class APIClientAuthTests: XCTestCase {
     }
 
     func testEndPointWithoutAuthSendsNoAuthorizationHeader() async throws {
-        let tokenStore = FakeTokenStore(accessToken: "old", refreshToken: "r1")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("old"), refreshToken: RefreshToken("r1"))
         StubURLProtocol.setHandler { request in
             let hasAuth = request.value(forHTTPHeaderField: "Authorization") != nil
             return (200, hasAuth ? #"{"value":"auth"}"# : #"{"value":"none"}"#)

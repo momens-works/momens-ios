@@ -1,7 +1,7 @@
 nonisolated protocol TokenStore: Sendable {
-    var accessToken: String? { get }
-    var refreshToken: String? { get }
+    var accessToken: AccessToken? { get }
+    var refreshToken: RefreshToken? { get }
 
-    func save(accessToken: String, refreshToken: String)
+    func save(accessToken: AccessToken, refreshToken: RefreshToken)
     func clear()
 }

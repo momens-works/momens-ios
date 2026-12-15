@@ -4,7 +4,12 @@ import XCTest
 final class SignInRepositoryTests: XCTestCase {
     func testSignInSavesTokensAndSendsIdToken() async throws {
         let remote = FakeRemoteDataSource(
-            result: .success(TokenResponse(accessToken: "a", refreshToken: "r", tokenType: "Bearer", expiresIn: 3600))
+            result: .success(TokenResponse(
+                accessToken: AccessToken("a"),
+                refreshToken: RefreshToken("r"),
+                tokenType: "Bearer",
+                expiresIn: 3600
+            ))
         )
         let tokenStore = FakeTokenStore()
         let repository = makeRepository(remote: remote, tokenStore: tokenStore)
@@ -13,8 +18,8 @@ final class SignInRepositoryTests: XCTestCase {
 
         XCTAssertEqual(remote.requests.first?.idToken, "id-token")
         XCTAssertFalse(remote.requests.first?.device.isEmpty ?? true)
-        XCTAssertEqual(tokenStore.accessToken, "a")
-        XCTAssertEqual(tokenStore.refreshToken, "r")
+        XCTAssertEqual(tokenStore.accessToken, AccessToken("a"))
+        XCTAssertEqual(tokenStore.refreshToken, RefreshToken("r"))
     }
 
     func testSignInFailureDoesNotSaveTokens() async {
@@ -31,7 +36,7 @@ final class SignInRepositoryTests: XCTestCase {
     }
 
     func testSignOutClearsTokens() {
-        let tokenStore = FakeTokenStore(accessToken: "a", refreshToken: "r")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("a"), refreshToken: RefreshToken("r"))
         let repository = makeRepository(
             remote: FakeRemoteDataSource(result: .failure(APIError.invalidURL)),
             tokenStore: tokenStore
@@ -46,21 +51,24 @@ final class SignInRepositoryTests: XCTestCase {
     func testRefreshSessionSavesNewTokens() async throws {
         let remote = FakeRemoteDataSource(
             result: .failure(APIError.invalidURL),
-            refreshResult: .success(TokenRefreshResponse(accessToken: "new-a", refreshToken: "new-r"))
+            refreshResult: .success(TokenRefreshResponse(
+                accessToken: AccessToken("new-a"),
+                refreshToken: RefreshToken("new-r")
+            ))
         )
-        let tokenStore = FakeTokenStore(accessToken: "a", refreshToken: "r")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("a"), refreshToken: RefreshToken("r"))
         let repository = makeRepository(remote: remote, tokenStore: tokenStore)
 
         try await repository.refreshSession()
 
-        XCTAssertEqual(remote.refreshRequests.map(\.refreshToken), ["r"])
-        XCTAssertEqual(tokenStore.accessToken, "new-a")
-        XCTAssertEqual(tokenStore.refreshToken, "new-r")
+        XCTAssertEqual(remote.refreshRequests.map(\.refreshToken), [RefreshToken("r")])
+        XCTAssertEqual(tokenStore.accessToken, AccessToken("new-a"))
+        XCTAssertEqual(tokenStore.refreshToken, RefreshToken("new-r"))
     }
 
     func testRefreshSessionWithoutRefreshTokenThrowsAndClears() async {
         let remote = FakeRemoteDataSource(result: .failure(APIError.invalidURL))
-        let tokenStore = FakeTokenStore(accessToken: "a", refreshToken: nil)
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("a"), refreshToken: nil)
         let repository = makeRepository(remote: remote, tokenStore: tokenStore)
 
         do {
@@ -78,7 +86,7 @@ final class SignInRepositoryTests: XCTestCase {
             result: .failure(APIError.invalidURL),
             refreshResult: .failure(APIError.unauthorized())
         )
-        let tokenStore = FakeTokenStore(accessToken: "a", refreshToken: "r")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("a"), refreshToken: RefreshToken("r"))
         let repository = makeRepository(remote: remote, tokenStore: tokenStore)
 
         do {
@@ -95,16 +103,27 @@ final class SignInRepositoryTests: XCTestCase {
             result: .failure(APIError.invalidURL),
             refreshResult: .failure(APIError.server(statusCode: 503))
         )
-        let tokenStore = FakeTokenStore(accessToken: "a", refreshToken: "r")
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("a"), refreshToken: RefreshToken("r"))
         let repository = makeRepository(remote: remote, tokenStore: tokenStore)
 
         do {
             try await repository.refreshSession()
             XCTFail("expected error")
         } catch {
-            XCTAssertEqual(tokenStore.accessToken, "a")
-            XCTAssertEqual(tokenStore.refreshToken, "r")
+            XCTAssertEqual(tokenStore.accessToken, AccessToken("a"))
+            XCTAssertEqual(tokenStore.refreshToken, RefreshToken("r"))
         }
+    }
+
+    func testTokenTypesDecodeAndEncodeAsPlainStrings() throws {
+        let json = Data(#"{"access_token":"a","refresh_token":"r"}"#.utf8)
+        let response = try JSONDecoder.momens.decode(TokenRefreshResponse.self, from: json)
+
+        XCTAssertEqual(response.accessToken, AccessToken("a"))
+        XCTAssertEqual(response.refreshToken, RefreshToken("r"))
+
+        let encoded = try JSONEncoder.momens.encode(TokenRefreshRequest(refreshToken: RefreshToken("r")))
+        XCTAssertEqual(String(data: encoded, encoding: .utf8), #"{"refresh_token":"r"}"#)
     }
 
     private func makeRepository(remote: FakeRemoteDataSource, tokenStore: TokenStore) -> SignInRepositoryImpl {

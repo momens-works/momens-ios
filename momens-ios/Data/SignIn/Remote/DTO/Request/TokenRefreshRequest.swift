@@ -1,3 +1,3 @@
 nonisolated struct TokenRefreshRequest: Encodable {
-    let refreshToken: String
+    let refreshToken: RefreshToken
 }

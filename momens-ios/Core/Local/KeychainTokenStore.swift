@@ -13,17 +13,17 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
         self.service = service
     }
 
-    var accessToken: String? {
-        read(account: Account.accessToken)
+    var accessToken: AccessToken? {
+        read(account: Account.accessToken).map(AccessToken.init)
     }
 
-    var refreshToken: String? {
-        read(account: Account.refreshToken)
+    var refreshToken: RefreshToken? {
+        read(account: Account.refreshToken).map(RefreshToken.init)
     }
 
-    func save(accessToken: String, refreshToken: String) {
-        write(accessToken, account: Account.accessToken)
-        write(refreshToken, account: Account.refreshToken)
+    func save(accessToken: AccessToken, refreshToken: RefreshToken) {
+        write(accessToken.value, account: Account.accessToken)
+        write(refreshToken.value, account: Account.refreshToken)
     }
 
     func clear() {

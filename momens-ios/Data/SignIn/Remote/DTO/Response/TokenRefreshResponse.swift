@@ -1,4 +1,4 @@
 nonisolated struct TokenRefreshResponse: Decodable {
-    let accessToken: String
-    let refreshToken: String
+    let accessToken: AccessToken
+    let refreshToken: RefreshToken
 }

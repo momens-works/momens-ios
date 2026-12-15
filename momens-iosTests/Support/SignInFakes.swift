@@ -42,18 +42,18 @@ struct FakeOnboardingStore: OnboardingStore {
 
 nonisolated final class FakeTokenStore: TokenStore, @unchecked Sendable {
     private let lock = NSLock()
-    private var access: String?
-    private var refresh: String?
+    private var access: AccessToken?
+    private var refresh: RefreshToken?
 
-    init(accessToken: String? = nil, refreshToken: String? = nil) {
+    init(accessToken: AccessToken? = nil, refreshToken: RefreshToken? = nil) {
         access = accessToken
         refresh = refreshToken
     }
 
-    var accessToken: String? { lock.withLock { access } }
-    var refreshToken: String? { lock.withLock { refresh } }
+    var accessToken: AccessToken? { lock.withLock { access } }
+    var refreshToken: RefreshToken? { lock.withLock { refresh } }
 
-    func save(accessToken: String, refreshToken: String) {
+    func save(accessToken: AccessToken, refreshToken: RefreshToken) {
         lock.withLock {
             access = accessToken
             refresh = refreshToken

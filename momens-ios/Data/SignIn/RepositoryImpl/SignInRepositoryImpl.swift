@@ -21,7 +21,7 @@ struct SignInRepositoryImpl: SignInRepository {
     }
 
     func refreshSession() async throws {
-        guard let refreshToken = tokenStore.refreshToken, !refreshToken.isEmpty else {
+        guard let refreshToken = tokenStore.refreshToken, !refreshToken.value.isEmpty else {
             tokenStore.clear()
             throw SessionError.missingRefreshToken
         }
