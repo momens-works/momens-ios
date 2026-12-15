@@ -121,7 +121,7 @@ momens-ios/                      # repository root
 │   ├── App/                     # entry point, AppCoordinator, DI/
 │   ├── Core/                    # Common, DesignSystem, FCM, Local, Navigation, Network
 │   ├── Data/                    # {Feature}/{Model, Remote, Repository, RepositoryImpl}
-│   ├── Presentation/            # {Feature}/{View, Screen, ViewModel, State, Component, Model, Navigation}
+│   ├── Presentation/            # {Feature}/{View, ViewModel, State, Component, Model, Navigation}
 │   └── Resources/               # Assets.xcassets
 └── momens-ios.xcodeproj
 ```

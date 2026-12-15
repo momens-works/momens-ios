@@ -11,6 +11,14 @@ final class DIContainer {
     )
 }
 
+// MARK: - Splash
+
+extension DIContainer {
+    func makeSplashViewModel() -> SplashViewModel {
+        SplashViewModel()
+    }
+}
+
 // MARK: - SignIn
 
 extension DIContainer {
