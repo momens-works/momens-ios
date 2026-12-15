@@ -7,7 +7,6 @@ struct MomensCalendar: View {
     let onSelectionChange: (CalendarSelection) -> Void
     let onMonthChange: (CalendarMonth) -> Void
     var today = CalendarDay.today
-    var disabledDays: Set<CalendarDay> = []
     var originalDay: CalendarDay?
 
     var body: some View {
@@ -53,7 +52,6 @@ struct MomensCalendar: View {
                 day: day,
                 isInMonth: month.contains(day),
                 selection: selection,
-                disabledDays: disabledDays,
                 today: today,
                 originalDay: originalDay
             ),
@@ -143,10 +141,6 @@ private struct CalendarDateCell: View {
         if state == .outsideMonth {
             dayLabel
                 .accessibilityHidden(true)
-        } else if state == .disabled {
-            dayLabel
-                .accessibilityLabel(accessibilityTitle)
-                .accessibilityValue("선택 불가")
         } else {
             Button(action: action) {
                 dayLabel

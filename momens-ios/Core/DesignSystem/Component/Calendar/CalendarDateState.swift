@@ -5,7 +5,6 @@ enum CalendarDateState: Equatable {
     case today
     case selected
     case original
-    case disabled
     case outsideMonth
     case rangeStart
     case rangeMiddle
@@ -15,14 +14,11 @@ enum CalendarDateState: Equatable {
         day: CalendarDay,
         isInMonth: Bool,
         selection: CalendarSelection,
-        disabledDays: Set<CalendarDay>,
         today: CalendarDay,
         originalDay: CalendarDay?
     ) {
         if !isInMonth {
             self = .outsideMonth
-        } else if disabledDays.contains(day) {
-            self = .disabled
         } else if let selectedState = Self.selectionState(of: day, in: selection) {
             self = selectedState
         } else if day == originalDay {
@@ -36,7 +32,7 @@ enum CalendarDateState: Equatable {
         switch self {
         case .selected, .rangeStart, .rangeMiddle, .rangeEnd:
             true
-        case .normal, .today, .original, .disabled, .outsideMonth:
+        case .normal, .today, .original, .outsideMonth:
             false
         }
     }
@@ -47,7 +43,7 @@ enum CalendarDateState: Equatable {
             MomensColor.white
         case .today, .rangeMiddle:
             MomensColor.primary100
-        case .disabled, .outsideMonth:
+        case .outsideMonth:
             MomensColor.black.opacity(0.4)
         case .normal:
             MomensColor.black
@@ -62,7 +58,7 @@ enum CalendarDateState: Equatable {
             MomensColor.primary10
         case .original:
             MomensColor.gray200
-        case .normal, .today, .disabled, .outsideMonth:
+        case .normal, .today, .outsideMonth:
             .clear
         }
     }
