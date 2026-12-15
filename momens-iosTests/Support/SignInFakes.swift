@@ -44,6 +44,7 @@ nonisolated final class FakeTokenStore: TokenStore, @unchecked Sendable {
     private let lock = NSLock()
     private var access: AccessToken?
     private var refresh: RefreshToken?
+    var saveError: Error?
 
     init(accessToken: AccessToken? = nil, refreshToken: RefreshToken? = nil) {
         access = accessToken
@@ -53,7 +54,8 @@ nonisolated final class FakeTokenStore: TokenStore, @unchecked Sendable {
     var accessToken: AccessToken? { lock.withLock { access } }
     var refreshToken: RefreshToken? { lock.withLock { refresh } }
 
-    func save(accessToken: AccessToken, refreshToken: RefreshToken) {
+    func save(accessToken: AccessToken, refreshToken: RefreshToken) throws {
+        if let saveError { throw saveError }
         lock.withLock {
             access = accessToken
             refresh = refreshToken

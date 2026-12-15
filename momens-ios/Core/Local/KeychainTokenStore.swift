@@ -21,9 +21,9 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
         read(account: Account.refreshToken).map(RefreshToken.init)
     }
 
-    func save(accessToken: AccessToken, refreshToken: RefreshToken) {
-        write(accessToken.value, account: Account.accessToken)
-        write(refreshToken.value, account: Account.refreshToken)
+    func save(accessToken: AccessToken, refreshToken: RefreshToken) throws {
+        try write(accessToken.value, account: Account.accessToken)
+        try write(refreshToken.value, account: Account.refreshToken)
     }
 
     func clear() {
@@ -54,19 +54,27 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
         return String(data: data, encoding: .utf8)
     }
 
-    private func write(_ value: String, account: String) {
+    private func write(_ value: String, account: String) throws {
         let data = Data(value.utf8)
-        let status = SecItemUpdate(
+        let updateStatus = SecItemUpdate(
             baseQuery(account: account) as CFDictionary,
             [kSecValueData as String: data] as CFDictionary
         )
 
-        guard status == errSecItemNotFound else { return }
-
-        var query = baseQuery(account: account)
-        query[kSecValueData as String] = data
-        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(query as CFDictionary, nil)
+        switch updateStatus {
+        case errSecSuccess:
+            return
+        case errSecItemNotFound:
+            var query = baseQuery(account: account)
+            query[kSecValueData as String] = data
+            query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            let addStatus = SecItemAdd(query as CFDictionary, nil)
+            guard addStatus == errSecSuccess else {
+                throw TokenStoreError.saveFailed(status: addStatus)
+            }
+        default:
+            throw TokenStoreError.saveFailed(status: updateStatus)
+        }
     }
 
     private func delete(account: String) {

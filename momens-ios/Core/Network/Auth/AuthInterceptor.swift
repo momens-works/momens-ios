@@ -41,7 +41,7 @@ nonisolated final class AuthInterceptor: RequestInterceptor, @unchecked Sendable
 
         Task {
             let isRefreshed = await refresher.refresh()
-            completion(isRefreshed ? .retry : .doNotRetry)
+            completion(isRefreshed && !request.isCancelled ? .retry : .doNotRetry)
         }
     }
 }

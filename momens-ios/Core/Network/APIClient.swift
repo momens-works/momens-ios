@@ -79,7 +79,7 @@ nonisolated final class APIClient: Sendable {
         if statusCode == 401 {
             return .unauthorized(serverError)
         }
-        if let statusCode {
+        if let statusCode, !(200..<300).contains(statusCode) {
             return .server(statusCode: statusCode, error: serverError)
         }
         if error.isResponseSerializationError {

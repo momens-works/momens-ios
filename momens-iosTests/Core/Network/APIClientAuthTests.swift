@@ -21,7 +21,7 @@ final class APIClientAuthTests: XCTestCase {
         }
 
         let refresher = FakeTokenRefresher {
-            tokenStore.save(accessToken: AccessToken("new"), refreshToken: RefreshToken("r2"))
+            try? tokenStore.save(accessToken: AccessToken("new"), refreshToken: RefreshToken("r2"))
             return true
         }
         let client = makeClient(tokenStore: tokenStore, refresher: refresher)

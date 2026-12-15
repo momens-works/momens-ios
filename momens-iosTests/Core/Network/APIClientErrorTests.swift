@@ -64,6 +64,16 @@ final class APIClientErrorTests: XCTestCase {
         XCTAssertNil(serverError)
     }
 
+    func testSuccessStatusWithUnparsableBodyIsDecodingError() async {
+        StubURLProtocol.setHandler { _ in (200, "not json") }
+
+        let error = await requestError()
+
+        guard case .decoding = error else {
+            return XCTFail("expected decoding, got \(String(describing: error))")
+        }
+    }
+
     private func requestError() async -> APIError? {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]

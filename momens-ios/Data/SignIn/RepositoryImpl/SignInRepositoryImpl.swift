@@ -17,7 +17,7 @@ struct SignInRepositoryImpl: SignInRepository {
         let response = try await remoteDataSource.postGoogleToken(
             request: SignInTokenRequest(idToken: idToken, device: DeviceInfo.modelIdentifier)
         )
-        tokenStore.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
+        try tokenStore.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
     }
 
     func refreshSession() async throws {
@@ -29,7 +29,7 @@ struct SignInRepositoryImpl: SignInRepository {
         do {
             let request = TokenRefreshRequest(refreshToken: refreshToken)
             let response = try await remoteDataSource.postRefresh(request: request)
-            tokenStore.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
+            try tokenStore.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
         } catch {
             if case APIError.unauthorized = error {
                 tokenStore.clear()

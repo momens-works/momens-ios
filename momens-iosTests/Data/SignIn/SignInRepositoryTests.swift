@@ -115,6 +115,49 @@ final class SignInRepositoryTests: XCTestCase {
         }
     }
 
+    func testSignInThrowsWhenTokenSaveFails() async {
+        let remote = FakeRemoteDataSource(
+            result: .success(TokenResponse(
+                accessToken: AccessToken("a"),
+                refreshToken: RefreshToken("r"),
+                tokenType: "Bearer",
+                expiresIn: 3600
+            ))
+        )
+        let tokenStore = FakeTokenStore()
+        tokenStore.saveError = TokenStoreError.saveFailed(status: -1)
+        let repository = makeRepository(remote: remote, tokenStore: tokenStore)
+
+        do {
+            try await repository.signInWithGoogle(idToken: "id")
+            XCTFail("expected error")
+        } catch {
+            XCTAssertEqual(error as? TokenStoreError, .saveFailed(status: -1))
+        }
+    }
+
+    func testRefreshSessionKeepsExistingTokensWhenSaveFails() async {
+        let remote = FakeRemoteDataSource(
+            result: .failure(APIError.invalidURL),
+            refreshResult: .success(TokenRefreshResponse(
+                accessToken: AccessToken("new-a"),
+                refreshToken: RefreshToken("new-r")
+            ))
+        )
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("a"), refreshToken: RefreshToken("r"))
+        tokenStore.saveError = TokenStoreError.saveFailed(status: -1)
+        let repository = makeRepository(remote: remote, tokenStore: tokenStore)
+
+        do {
+            try await repository.refreshSession()
+            XCTFail("expected error")
+        } catch {
+            XCTAssertEqual(error as? TokenStoreError, .saveFailed(status: -1))
+            XCTAssertEqual(tokenStore.accessToken, AccessToken("a"))
+            XCTAssertEqual(tokenStore.refreshToken, RefreshToken("r"))
+        }
+    }
+
     func testTokenTypesDecodeAndEncodeAsPlainStrings() throws {
         let json = Data(#"{"access_token":"a","refresh_token":"r"}"#.utf8)
         let response = try JSONDecoder.momens.decode(TokenRefreshResponse.self, from: json)
