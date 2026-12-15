@@ -21,7 +21,7 @@ unless an iOS convention below says otherwise.
 - State management: `@Observable` ViewModel + `UiState<T>`
 - One-time events: `PassthroughSubject<SideEffect, Never>` + `.onReceive`
 - Concurrency: Swift Concurrency (`async`/`await`, `Task`, `actor`)
-- Dependency injection: Constructor injection assembled in `App/DI/` (`DIContainer.swift` + `DIContainer+Feature.swift`)
+- Dependency injection: Constructor injection assembled in `App/DI/` (`DIContainer.swift`: shared dependencies + per-feature `makeXxxViewModel()` factories)
 - Navigation: `AppCoordinator` (`AppState`: splash / signIn / onboarding / main) → `MainTabCoordinator` (per-tab typed paths) → per-feature `XxxRoute` + `XxxNavigationStack`
 - Networking: Alamofire (`EndPoint` protocol, `XxxAPI` enums, token refresh interceptor)
 - Package manager: Swift Package Manager
@@ -121,7 +121,7 @@ momens-ios/                      # repository root
 │   ├── App/                     # entry point, AppCoordinator, DI/
 │   ├── Core/                    # Common, DesignSystem, FCM, Local, Navigation, Network
 │   ├── Data/                    # {Feature}/{Model, Remote, Repository, RepositoryImpl}
-│   ├── Presentation/            # {Feature}/{View, Screen, ViewModel, State, Component, Model, Navigation}
+│   ├── Presentation/            # {Feature}/{View, ViewModel, State, Component, Model, Navigation}
 │   └── Resources/               # Assets.xcassets
 └── momens-ios.xcodeproj
 ```
