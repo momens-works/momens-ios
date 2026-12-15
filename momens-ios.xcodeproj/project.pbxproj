@@ -17,6 +17,13 @@
 		A10000000000000000000008 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000018 /* GRDB */; };
 		B10000000000000000000005 /* AppCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* AppCoordinatorTests.swift */; };
 		B10000000000000000000006 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* XCTest.framework */; };
+		B10000000000000000000100 /* SignInViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000200 /* SignInViewModelTests.swift */; };
+		B10000000000000000000101 /* SignInFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000201 /* SignInFakes.swift */; };
+		B10000000000000000000102 /* SignInRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000202 /* SignInRepositoryTests.swift */; };
+		B10000000000000000000103 /* APIClientAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000203 /* APIClientAuthTests.swift */; };
+		B10000000000000000000104 /* APIClientErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000204 /* APIClientErrorTests.swift */; };
+		B10000000000000000000105 /* SplashViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000205 /* SplashViewModelTests.swift */; };
+		B10000000000000000000106 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000206 /* StubURLProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +41,13 @@
 		B10000000000000000000001 /* momens-iosTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "momens-iosTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000002 /* AppCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinatorTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = System/Library/Frameworks/XCTest.framework; sourceTree = SDKROOT; };
+		B10000000000000000000200 /* SignInViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInViewModelTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000201 /* SignInFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInFakes.swift; sourceTree = "<group>"; };
+		B10000000000000000000202 /* SignInRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInRepositoryTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000203 /* APIClientAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientAuthTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000204 /* APIClientErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientErrorTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000205 /* SplashViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModelTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000206 /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -43,8 +57,6 @@
 				Core/Common/Extension/.gitkeep,
 				Core/Common/Logger/.gitkeep,
 				Core/Common/Permission/.gitkeep,
-				Core/Common/State/.gitkeep,
-				Core/Common/Util/.gitkeep,
 				Core/DesignSystem/Component/Checkbox/.gitkeep,
 				Core/DesignSystem/Component/Divider/.gitkeep,
 				Core/DesignSystem/Component/EmptyView/.gitkeep,
@@ -54,8 +66,6 @@
 				Core/DesignSystem/Component/Tag/.gitkeep,
 				Core/DesignSystem/Component/TextField/.gitkeep,
 				Core/FCM/.gitkeep,
-				Core/Local/.gitkeep,
-				Core/Network/Google/.gitkeep,
 				Data/Brief/Model/.gitkeep,
 				Data/Brief/Remote/API/.gitkeep,
 				Data/Brief/Remote/DataSource/.gitkeep,
@@ -105,13 +115,6 @@
 				Data/Signal/Repository/.gitkeep,
 				Data/Signal/RepositoryImpl/.gitkeep,
 				Data/SignIn/Model/.gitkeep,
-				Data/SignIn/Remote/API/.gitkeep,
-				Data/SignIn/Remote/DataSource/.gitkeep,
-				Data/SignIn/Remote/DataSourceImpl/.gitkeep,
-				Data/SignIn/Remote/DTO/Request/.gitkeep,
-				Data/SignIn/Remote/DTO/Response/.gitkeep,
-				Data/SignIn/Repository/.gitkeep,
-				Data/SignIn/RepositoryImpl/.gitkeep,
 				Presentation/Brief/State/.gitkeep,
 				Presentation/Loading/Component/.gitkeep,
 				Presentation/Loading/Model/.gitkeep,
@@ -202,9 +205,88 @@
 		B10000000000000000000007 /* momens-iosTests */ = {
 			isa = PBXGroup;
 			children = (
-				B10000000000000000000002 /* AppCoordinatorTests.swift */,
+				B10000000000000000000300 /* App */,
+				B10000000000000000000301 /* Core */,
+				B10000000000000000000303 /* Data */,
+				B10000000000000000000305 /* Presentation */,
+				B10000000000000000000308 /* Support */,
 			);
 			path = "momens-iosTests";
+			sourceTree = "<group>";
+		};
+		B10000000000000000000300 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000002 /* AppCoordinatorTests.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000301 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000302 /* Network */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000302 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000203 /* APIClientAuthTests.swift */,
+				B10000000000000000000204 /* APIClientErrorTests.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000303 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000304 /* SignIn */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000304 /* SignIn */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000202 /* SignInRepositoryTests.swift */,
+			);
+			path = SignIn;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000305 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000306 /* SignIn */,
+				B10000000000000000000307 /* Splash */,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000306 /* SignIn */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000200 /* SignInViewModelTests.swift */,
+			);
+			path = SignIn;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000307 /* Splash */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000205 /* SplashViewModelTests.swift */,
+			);
+			path = Splash;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000308 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000201 /* SignInFakes.swift */,
+				B10000000000000000000206 /* StubURLProtocol.swift */,
+			);
+			path = Support;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -327,6 +409,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				B10000000000000000000005 /* AppCoordinatorTests.swift in Sources */,
+				B10000000000000000000100 /* SignInViewModelTests.swift in Sources */,
+				B10000000000000000000101 /* SignInFakes.swift in Sources */,
+				B10000000000000000000102 /* SignInRepositoryTests.swift in Sources */,
+				B10000000000000000000103 /* APIClientAuthTests.swift in Sources */,
+				B10000000000000000000104 /* APIClientErrorTests.swift in Sources */,
+				B10000000000000000000105 /* SplashViewModelTests.swift in Sources */,
+				B10000000000000000000106 /* StubURLProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,10 +1,25 @@
-final class DIContainer {}
+final class DIContainer {
+    lazy var googleSignInLauncher: GoogleSignInLauncher = GIDGoogleSignInLauncher()
+    lazy var tokenStore: TokenStore = KeychainTokenStore()
+    lazy var onboardingStore: OnboardingStore = UserDefaultsOnboardingStore()
+    lazy var tokenRefresher: any TokenRefreshing = TokenRefresher { [unowned self] in
+        await self.refreshSession()
+    }
+
+    lazy var apiClient = APIClient(baseURL: AppConfig.baseURL, tokenStore: tokenStore, refresher: tokenRefresher)
+
+    lazy var signInRepository: SignInRepository = SignInRepositoryImpl(
+        remoteDataSource: SignInRemoteDataSourceImpl(apiClient: apiClient),
+        tokenStore: tokenStore,
+        googleSignInLauncher: googleSignInLauncher
+    )
+}
 
 // MARK: - Splash
 
 extension DIContainer {
     func makeSplashViewModel() -> SplashViewModel {
-        SplashViewModel()
+        SplashViewModel(signInRepository: signInRepository)
     }
 }
 
@@ -12,6 +27,23 @@ extension DIContainer {
 
 extension DIContainer {
     func makeSignInViewModel() -> SignInViewModel {
-        SignInViewModel()
+        SignInViewModel(
+            googleSignInLauncher: googleSignInLauncher,
+            signInRepository: signInRepository,
+            onboardingStore: onboardingStore
+        )
+    }
+}
+
+// MARK: - Token Refresh
+
+extension DIContainer {
+    fileprivate func refreshSession() async -> Bool {
+        do {
+            try await signInRepository.refreshSession()
+            return true
+        } catch {
+            return false
+        }
     }
 }

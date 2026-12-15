@@ -12,6 +12,19 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.957787155946-gv2ohbfendvnggl8m819cf44aov1so7l</string>
+            </array>
+        </dict>
+    </array>
+    <key>GIDClientID</key>
+    <string>957787155946-gv2ohbfendvnggl8m819cf44aov1so7l.apps.googleusercontent.com</string>
+    <key>GIDServerClientID</key>
+    <string>957787155946-tonm86mss2l8ahdr6j0kc03ib91860aj.apps.googleusercontent.com</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>
