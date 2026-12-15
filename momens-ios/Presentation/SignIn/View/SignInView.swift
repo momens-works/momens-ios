@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SignInView: View {
     @State private var viewModel: SignInViewModel
-    @State private var errorMessage: String?
+    @State private var toastMessage: String?
     private let onNavigateToOnboarding: () -> Void
     private let onNavigateToSignal: () -> Void
 
@@ -35,17 +35,26 @@ struct SignInView: View {
                 onNavigateToSignal()
 
             case .showError(let message):
-                errorMessage = message
+                toastMessage = message
             }
         }
-        .alert(
-            errorMessage ?? "",
-            isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )
-        ) {
-            Button("확인", role: .cancel) {}
+        .overlay(alignment: .bottom) {
+            if let toastMessage {
+                MomensToast(type: .default, title: toastMessage)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 120)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: toastMessage)
+        .task(id: toastMessage) {
+            guard toastMessage != nil else { return }
+            do {
+                try await Task.sleep(for: .seconds(2))
+            } catch {
+                return
+            }
+            toastMessage = nil
         }
     }
 }

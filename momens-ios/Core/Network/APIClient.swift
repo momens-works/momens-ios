@@ -13,11 +13,17 @@ nonisolated final class APIClient: Sendable {
         baseURL: String,
         tokenStore: TokenStore,
         refresher: any TokenRefreshing,
-        session: Session = .default
+        session: Session = APIClient.makeSession()
     ) {
         self.baseURL = baseURL
         self.session = session
         self.authInterceptor = AuthInterceptor(tokenStore: tokenStore, refresher: refresher)
+    }
+
+    static func makeSession() -> Session {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = AppConfig.requestTimeout
+        return Session(configuration: configuration)
     }
 
     func request<T: Decodable>(_ endPoint: EndPoint, as type: T.Type = T.self) async throws -> T {
