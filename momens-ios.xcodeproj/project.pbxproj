@@ -22,6 +22,8 @@
 		B10000000000000000000102 /* SignInRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000202 /* SignInRepositoryTests.swift */; };
 		B10000000000000000000103 /* APIClientAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000203 /* APIClientAuthTests.swift */; };
 		B10000000000000000000104 /* APIClientErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000204 /* APIClientErrorTests.swift */; };
+		B10000000000000000000105 /* SplashViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000205 /* SplashViewModelTests.swift */; };
+		B10000000000000000000106 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000206 /* StubURLProtocol.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +46,8 @@
 		B10000000000000000000202 /* SignInRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInRepositoryTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000203 /* APIClientAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientAuthTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000204 /* APIClientErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientErrorTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000205 /* SplashViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModelTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000206 /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -201,14 +205,88 @@
 		B10000000000000000000007 /* momens-iosTests */ = {
 			isa = PBXGroup;
 			children = (
+				B10000000000000000000300 /* App */,
+				B10000000000000000000301 /* Core */,
+				B10000000000000000000303 /* Data */,
+				B10000000000000000000305 /* Presentation */,
+				B10000000000000000000308 /* Support */,
+			);
+			path = "momens-iosTests";
+			sourceTree = "<group>";
+		};
+		B10000000000000000000300 /* App */ = {
+			isa = PBXGroup;
+			children = (
 				B10000000000000000000002 /* AppCoordinatorTests.swift */,
-				B10000000000000000000200 /* SignInViewModelTests.swift */,
-				B10000000000000000000201 /* SignInFakes.swift */,
-				B10000000000000000000202 /* SignInRepositoryTests.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000301 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000302 /* Network */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000302 /* Network */ = {
+			isa = PBXGroup;
+			children = (
 				B10000000000000000000203 /* APIClientAuthTests.swift */,
 				B10000000000000000000204 /* APIClientErrorTests.swift */,
 			);
-			path = "momens-iosTests";
+			path = Network;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000303 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000304 /* SignIn */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000304 /* SignIn */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000202 /* SignInRepositoryTests.swift */,
+			);
+			path = SignIn;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000305 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000306 /* SignIn */,
+				B10000000000000000000307 /* Splash */,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000306 /* SignIn */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000200 /* SignInViewModelTests.swift */,
+			);
+			path = SignIn;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000307 /* Splash */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000205 /* SplashViewModelTests.swift */,
+			);
+			path = Splash;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000308 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000201 /* SignInFakes.swift */,
+				B10000000000000000000206 /* StubURLProtocol.swift */,
+			);
+			path = Support;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -336,6 +414,8 @@
 				B10000000000000000000102 /* SignInRepositoryTests.swift in Sources */,
 				B10000000000000000000103 /* APIClientAuthTests.swift in Sources */,
 				B10000000000000000000104 /* APIClientErrorTests.swift in Sources */,
+				B10000000000000000000105 /* SplashViewModelTests.swift in Sources */,
+				B10000000000000000000106 /* StubURLProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

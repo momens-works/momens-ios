@@ -12,30 +12,40 @@ final class APIClientAuthTests: XCTestCase {
     func testUnauthorizedRefreshesTokenAndRetries() async throws {
         let tokenStore = FakeTokenStore(accessToken: "old", refreshToken: "r1")
         StubURLProtocol.setHandler { request in
-            switch (request.url?.path, request.value(forHTTPHeaderField: "Authorization")) {
-            case ("/api/auth/refresh", _):
-                return (200, #"{"access_token":"new","refresh_token":"r2","token_type":"Bearer","expires_in":3600}"#)
-            case ("/api/ping", "Bearer new"):
+            switch request.value(forHTTPHeaderField: "Authorization") {
+            case "Bearer new":
                 return (200, #"{"value":"ok"}"#)
             default:
                 return (401, "{}")
             }
         }
 
-        let response: PingResponse = try await makeClient(tokenStore: tokenStore).request(TestAPI.ping)
+        let refresher = FakeTokenRefresher {
+            tokenStore.save(accessToken: "new", refreshToken: "r2")
+            return true
+        }
+        let client = makeClient(tokenStore: tokenStore, refresher: refresher)
+
+        let response: PingResponse = try await client.request(TestAPI.ping)
 
         XCTAssertEqual(response.value, "ok")
         XCTAssertEqual(tokenStore.accessToken, "new")
         XCTAssertEqual(tokenStore.refreshToken, "r2")
-        XCTAssertEqual(StubURLProtocol.paths, ["/api/ping", "/api/auth/refresh", "/api/ping"])
+        XCTAssertEqual(refresher.callCount, 1)
+        XCTAssertEqual(StubURLProtocol.paths, ["/api/ping", "/api/ping"])
     }
 
     func testRefreshFailureClearsTokensAndThrowsUnauthorized() async {
         let tokenStore = FakeTokenStore(accessToken: "old", refreshToken: "r1")
         StubURLProtocol.setHandler { _ in (401, "{}") }
+        let refresher = FakeTokenRefresher {
+            tokenStore.clear()
+            return false
+        }
+        let client = makeClient(tokenStore: tokenStore, refresher: refresher)
 
         do {
-            let _: PingResponse = try await makeClient(tokenStore: tokenStore).request(TestAPI.ping)
+            let _: PingResponse = try await client.request(TestAPI.ping)
             XCTFail("expected error")
         } catch let error as APIError {
             guard case .unauthorized = error else { return XCTFail("expected unauthorized") }
@@ -58,14 +68,35 @@ final class APIClientAuthTests: XCTestCase {
         XCTAssertEqual(response.value, "none")
     }
 
-    private func makeClient(tokenStore: TokenStore) -> APIClient {
+    private func makeClient(
+        tokenStore: TokenStore,
+        refresher: any TokenRefreshing = FakeTokenRefresher { false }
+    ) -> APIClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
         return APIClient(
             baseURL: "https://stub.momens.test",
             tokenStore: tokenStore,
+            refresher: refresher,
             session: Session(configuration: configuration)
         )
+    }
+}
+
+private nonisolated final class FakeTokenRefresher: TokenRefreshing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var calls = 0
+    private let action: @Sendable () -> Bool
+
+    init(action: @escaping @Sendable () -> Bool) {
+        self.action = action
+    }
+
+    var callCount: Int { lock.withLock { calls } }
+
+    func refresh() async -> Bool {
+        lock.withLock { calls += 1 }
+        return action()
     }
 }
 
@@ -85,50 +116,4 @@ private nonisolated enum TestAPI: EndPoint {
         case .open: false
         }
     }
-}
-
-nonisolated final class StubURLProtocol: URLProtocol, @unchecked Sendable {
-    private static let lock = NSLock()
-    private nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, String))?
-    private nonisolated(unsafe) static var recordedPaths: [String] = []
-
-    static var paths: [String] { lock.withLock { recordedPaths } }
-
-    static func setHandler(_ handler: @escaping (URLRequest) -> (Int, String)) {
-        lock.withLock {
-            self.handler = handler
-            recordedPaths = []
-        }
-    }
-
-    static func reset() {
-        lock.withLock {
-            handler = nil
-            recordedPaths = []
-        }
-    }
-
-    override static func canInit(with request: URLRequest) -> Bool { true }
-    override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-
-    override func startLoading() {
-        let handler = Self.lock.withLock { () -> ((URLRequest) -> (Int, String))? in
-            Self.recordedPaths.append(request.url?.path ?? "")
-            return Self.handler
-        }
-        let (statusCode, body) = handler?(request) ?? (500, "{}")
-        let response = HTTPURLResponse(
-            url: request.url ?? URL(fileURLWithPath: "/"),
-            statusCode: statusCode,
-            httpVersion: nil,
-            headerFields: ["Content-Type": "application/json"]
-        )
-        if let response {
-            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        }
-        client?.urlProtocol(self, didLoad: Data(body.utf8))
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    override func stopLoading() {}
 }

@@ -20,6 +20,24 @@ struct SignInRepositoryImpl: SignInRepository {
         tokenStore.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
     }
 
+    func refreshSession() async throws {
+        guard let refreshToken = tokenStore.refreshToken, !refreshToken.isEmpty else {
+            tokenStore.clear()
+            throw SessionError.missingRefreshToken
+        }
+
+        do {
+            let request = TokenRefreshRequest(refreshToken: refreshToken)
+            let response = try await remoteDataSource.postRefresh(request: request)
+            tokenStore.save(accessToken: response.accessToken, refreshToken: response.refreshToken)
+        } catch {
+            if case APIError.unauthorized = error {
+                tokenStore.clear()
+            }
+            throw error
+        }
+    }
+
     func signOut() {
         googleSignInLauncher.clearCredentialState()
         tokenStore.clear()

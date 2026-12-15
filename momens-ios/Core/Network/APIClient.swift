@@ -9,13 +9,15 @@ nonisolated final class APIClient: Sendable {
     private let session: Session
     private let authInterceptor: AuthInterceptor
 
-    init(baseURL: String, tokenStore: TokenStore, session: Session = .default) {
+    init(
+        baseURL: String,
+        tokenStore: TokenStore,
+        refresher: any TokenRefreshing,
+        session: Session = .default
+    ) {
         self.baseURL = baseURL
         self.session = session
-        self.authInterceptor = AuthInterceptor(
-            tokenStore: tokenStore,
-            refresher: TokenRefresher(baseURL: baseURL, tokenStore: tokenStore, session: session)
-        )
+        self.authInterceptor = AuthInterceptor(tokenStore: tokenStore, refresher: refresher)
     }
 
     func request<T: Decodable>(_ endPoint: EndPoint, as type: T.Type = T.self) async throws -> T {

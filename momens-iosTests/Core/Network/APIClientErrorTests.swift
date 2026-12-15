@@ -70,6 +70,7 @@ final class APIClientErrorTests: XCTestCase {
         let client = APIClient(
             baseURL: "https://stub.momens.test",
             tokenStore: FakeTokenStore(),
+            refresher: TokenRefresher { false },
             session: Session(configuration: configuration)
         )
 

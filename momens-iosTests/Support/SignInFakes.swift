@@ -14,14 +14,20 @@ struct FakeGoogleSignInLauncher: GoogleSignInLauncher {
 final class FakeSignInRepository: SignInRepository {
     private(set) var receivedIdTokens: [String] = []
     private let error: Error?
+    private let refreshError: Error?
 
-    init(error: Error? = nil) {
+    init(error: Error? = nil, refreshError: Error? = nil) {
         self.error = error
+        self.refreshError = refreshError
     }
 
     func signInWithGoogle(idToken: String) async throws {
         receivedIdTokens.append(idToken)
         if let error { throw error }
+    }
+
+    func refreshSession() async throws {
+        if let refreshError { throw refreshError }
     }
 
     func signOut() {}

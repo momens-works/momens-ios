@@ -3,9 +3,9 @@ import Foundation
 
 nonisolated final class AuthInterceptor: RequestInterceptor, @unchecked Sendable {
     private let tokenStore: TokenStore
-    private let refresher: TokenRefresher
+    private let refresher: any TokenRefreshing
 
-    init(tokenStore: TokenStore, refresher: TokenRefresher) {
+    init(tokenStore: TokenStore, refresher: any TokenRefreshing) {
         self.tokenStore = tokenStore
         self.refresher = refresher
     }

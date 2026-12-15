@@ -1,4 +1,4 @@
-enum SplashSideEffect {
+enum SplashSideEffect: Equatable {
     case navigateToSignIn
     case navigateToSignal
 }
