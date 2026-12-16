@@ -21,12 +21,6 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     let showsDragHandle: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
 
-    @State private var sheetHeight: CGFloat = 0
-
-    private var detents: Set<PresentationDetent> {
-        sheetHeight > 0 ? [.height(sheetHeight)] : [.medium]
-    }
-
     private static func clearFocus() {
         UIApplication.shared.sendAction(
             #selector(UIResponder.resignFirstResponder),
@@ -37,33 +31,44 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: $isPresented) {
-            sheetContent()
-                .frame(maxWidth: .infinity)
-                .padding(.top, showsDragHandle ? MomensDragHandle.height : 0)
-                .contentShape(.rect)
-                .onTapGesture {
-                    Task { @MainActor in
-                        Self.clearFocus()
-                    }
-                }
-                .onGeometryChange(
-                    for: CGFloat.self,
-                    of: { $0.size.height + $0.safeAreaInsets.bottom },
-                    action: { sheetHeight = $0 }
-                )
-                .presentationDetents(detents)
-                .presentationDragIndicator(.hidden)
-                .presentationCornerRadius(20)
-                .presentationBackground(alignment: .top) {
-                    ZStack(alignment: .top) {
-                        MomensColor.white
+        content.fullScreenCover(isPresented: $isPresented) {
+            ZStack(alignment: .bottom) {
+                MomensColor.uiBlackBackground
+                    .ignoresSafeArea()
+                    .onTapGesture { isPresented = false }
 
-                        if showsDragHandle {
-                            MomensDragHandle()
+                VStack(spacing: 0) {
+                    if showsDragHandle {
+                        MomensDragHandle()
+                    }
+
+                    sheetContent()
+                        .frame(maxWidth: .infinity)
+                        .contentShape(.rect)
+                        .onTapGesture {
+                            Task { @MainActor in
+                                Self.clearFocus()
+                            }
+                        }
+                }
+                .frame(maxWidth: .infinity)
+                .background {
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: 20,
+                        topTrailingRadius: 20
+                    )
+                    .fill(MomensColor.white)
+                    .ignoresSafeArea(edges: .bottom)
+                }
+                .gesture(
+                    DragGesture().onEnded { value in
+                        if value.translation.height > 100 {
+                            isPresented = false
                         }
                     }
-                }
+                )
+            }
+            .presentationBackground(.clear)
         }
     }
 }
