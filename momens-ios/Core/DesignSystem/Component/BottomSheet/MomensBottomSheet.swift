@@ -74,7 +74,7 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
                         .fill(MomensColor.white)
                         .ignoresSafeArea(edges: .bottom)
                     }
-                    .gesture(dismissDragGesture, including: contentDragToDismiss ? .all : .none)
+                    .gesture(dismissDragGesture, including: contentDragToDismiss ? .all : .subviews)
                 }
             }
             .presentationBackground(.clear)

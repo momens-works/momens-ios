@@ -17,6 +17,7 @@ enum MomensSignalSortType: CaseIterable, Hashable {
 struct SignalSortBottomSheet: View {
     let selectedSort: MomensSignalSortType
     let onSelect: (MomensSignalSortType) -> Void
+    let onDismiss: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -37,6 +38,7 @@ struct SignalSortBottomSheet: View {
 
         return Button {
             onSelect(sort)
+            onDismiss()
         } label: {
             Text(sort.title)
                 .momensFont(.bodyM14)
@@ -61,9 +63,11 @@ private struct SignalSortBottomSheetPreview: View {
         MomensColor.uiBackground
             .ignoresSafeArea()
             .momensBottomSheet(isPresented: $isPresented) {
-                SignalSortBottomSheet(selectedSort: selectedSort) { sort in
-                    selectedSort = sort
-                }
+                SignalSortBottomSheet(
+                    selectedSort: selectedSort,
+                    onSelect: { sort in selectedSort = sort },
+                    onDismiss: { isPresented = false }
+                )
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }
