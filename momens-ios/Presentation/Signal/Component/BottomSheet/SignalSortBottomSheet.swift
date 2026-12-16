@@ -1,6 +1,5 @@
 import SwiftUI
 
-// TODO() : 이 부분은 #39번 머지되면 지울 예정입니당
 enum MomensSignalSortType: CaseIterable, Hashable {
     case minsuUrgency
     case newest
@@ -15,45 +14,44 @@ enum MomensSignalSortType: CaseIterable, Hashable {
     }
 }
 
-struct SignalSortBottomSheet : View {
+struct SignalSortBottomSheet: View {
     let selectedSort: MomensSignalSortType
     let onSelect: (MomensSignalSortType) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20){
+        VStack(alignment: .leading, spacing: 20) {
             Text("시그널 정렬")
                 .momensFont(.bodyB16)
                 .foregroundStyle(MomensColor.black)
-            
-            VStack(spacing: 8){
-                ForEach(MomensSignalSortType.allCases, id: \.self) {
-                    sort in sortButton(sort)
+            VStack(spacing: 8) {
+                ForEach(MomensSignalSortType.allCases, id: \.self) { sort in
+                    sortButton(sort)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 16)
     }
-    
+
     private func sortButton(_ sort: MomensSignalSortType) -> some View {
         let isSelected = selectedSort == sort
-        
+
         return Button {
             onSelect(sort)
-        } label :{
+        } label: {
             Text(sort.title)
                 .momensFont(.bodyM14)
-                .foregroundStyle(isSelected ? MomensColor.primary100: MomensColor.gray500)
+                .foregroundStyle(isSelected ? MomensColor.primary100 : MomensColor.gray500)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
-                .padding(.vertical,12)
-                .background(isSelected ? MomensColor.primary10 : MomensColor.white, in: RoundedRectangle(cornerRadius: 8))
+                .padding(.vertical, 12)
+                .background(
+                    isSelected ? MomensColor.primary10 : MomensColor.white,
+                    in: RoundedRectangle(cornerRadius: 8)
+                )
         }
         .buttonStyle(MomensNoEffectButtonStyle())
     }
 }
-
 
 private struct SignalSortBottomSheetPreview: View {
     @State private var isPresented = true
@@ -66,11 +64,12 @@ private struct SignalSortBottomSheetPreview: View {
                 SignalSortBottomSheet(selectedSort: selectedSort) { sort in
                     selectedSort = sort
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
             }
     }
 }
 
 #Preview("SignalSortBottomSheet") {
     SignalSortBottomSheetPreview()
-    
 }

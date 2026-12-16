@@ -14,17 +14,14 @@ struct SignalDetailBottomSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 20) {
-                SignalDetailSummary(
-                    type: type,
-                    status: status,
-                    title: title,
-                    impact: impact
-                )
-                SignalDetailEvidenceSection(evidence: evidence)
-                MomensTextBox(text: minsuMessage)
+            ViewThatFits(in: .vertical) {
+                detailContent
+
+                ScrollView {
+                    detailContent
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(.bottom, 20)
 
             SignalDetailActions(
                 onDelete: onDelete,
@@ -37,6 +34,21 @@ struct SignalDetailBottomSheet: View {
         .padding(.horizontal, 20)
         .background(MomensColor.white)
     }
+
+    private var detailContent: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            SignalDetailSummary(
+                type: type,
+                status: status,
+                title: title,
+                impact: impact
+            )
+            SignalDetailEvidenceSection(evidence: evidence)
+            MomensTextBox(text: minsuMessage)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 20)
+    }
 }
 
 private struct SignalDetailBottomSheetPreview: View {
@@ -45,7 +57,7 @@ private struct SignalDetailBottomSheetPreview: View {
     var body: some View {
         MomensColor.uiBackground
             .ignoresSafeArea()
-            .momensBottomSheet(isPresented: $isPresented) {
+            .momensBottomSheet(isPresented: $isPresented, contentDragToDismiss: false) {
                 SignalDetailBottomSheet(
                     type: .risk,
                     status: "Needs action",
