@@ -25,7 +25,7 @@ struct MomensCtaButton<Content: View>: View {
                 .padding(.vertical, 16)
                 .background(backgroundColor, in: .rect(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MomensNoEffectButtonStyle())
         .disabled(!isEnabled)
     }
 }
