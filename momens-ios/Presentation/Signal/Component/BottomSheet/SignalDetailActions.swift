@@ -34,7 +34,7 @@ struct SignalDetailActions: View {
             MomensCtaButton(action: onRegisterTask) {
                 Text("태스크 등록")
                     .momensFont(.bodyB16)
-                    .frame(height: 24) // 이렇게 안 하면 옆에 쓰레기통이랑 크기가 안 맞음 
+                    .frame(height: 24)
                     .foregroundStyle(MomensColor.white)
             }
         }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SignalDetailEvidenceSection: View {
-    let evidence: [SignalDetailEvidence]
+    let evidence: [SignalDetailEvidenceUiModel]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
