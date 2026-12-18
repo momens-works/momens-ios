@@ -120,8 +120,6 @@
 				Presentation/Onboarding/Model/.gitkeep,
 				Presentation/Onboarding/State/.gitkeep,
 				Presentation/Project/Model/.gitkeep,
-				Presentation/Project/Task/Component/.gitkeep,
-				Presentation/Project/Task/Model/.gitkeep,
 				Presentation/Project/Task/State/.gitkeep,
 				Presentation/Project/TaskDetail/Model/.gitkeep,
 				Presentation/Project/TaskDetail/State/.gitkeep,
