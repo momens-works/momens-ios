@@ -2,10 +2,12 @@ import SwiftUI
 
 struct TaskListItem: View {
     let item: TaskListItemUiModel
-    let onTap: () -> Void
+    let onTap: (String) -> Void
 
     var body: some View {
-        Button(action: onTap) {
+        Button {
+            onTap(item.id)
+        } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -112,7 +114,7 @@ private struct TaskListItemFooter: View {
             priority: .low,
             attachmentCount: 2
         ),
-        onTap: {}
+        onTap: { _ in }
     )
     .padding(16)
     .background(MomensColor.uiBackground)
@@ -129,7 +131,7 @@ private struct TaskListItemFooter: View {
             priority: .high,
             attachmentCount: 0
         ),
-        onTap: {}
+        onTap: { _ in }
     )
     .padding(16)
     .background(MomensColor.uiBackground)
