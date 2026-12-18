@@ -12,7 +12,7 @@ struct TaskStatusBox: View {
                 iconAssetName: section.type.sectionIconAssetName
             )
 
-            LazyVStack(spacing: 8) {
+            VStack(spacing: 8) {
                 ForEach(section.tasks) { task in
                     TaskListItem(item: task, onTap: onTaskTap)
                 }
