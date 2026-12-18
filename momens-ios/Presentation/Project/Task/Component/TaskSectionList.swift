@@ -7,7 +7,7 @@ struct TaskSectionList: View {
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 20) {
             ForEach(sections) { section in
-                TaskStatusBox(section: section, onTaskTap: onTaskTap)
+                TaskSection(section: section, onTaskTap: onTaskTap)
             }
         }
     }

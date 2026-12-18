@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct TaskStatusBox: View {
+struct TaskSection: View {
     let section: TaskSectionUiModel
     let onTaskTap: (String) -> Void
 
@@ -21,7 +21,7 @@ struct TaskStatusBox: View {
     }
 }
 
-private extension MomensStatusEditType {
+private extension MomensStatusEditType { // 원래 있는거 있지 않나 ?
     var sectionIconAssetName: String {
         switch self {
         case .backlog: "ic_backlog"
@@ -33,8 +33,8 @@ private extension MomensStatusEditType {
     }
 }
 
-#Preview("TaskStatusBox - 목록") {
-    TaskStatusBox(
+#Preview("TaskSection - 목록") {
+    TaskSection(
         section: TaskSectionUiModel(
             type: .todo,
             tasks: [
@@ -55,8 +55,8 @@ private extension MomensStatusEditType {
     .background(MomensColor.uiBackground)
 }
 
-#Preview("TaskStatusBox - 빈 상태") {
-    TaskStatusBox(
+#Preview("TaskSection - 빈 상태") {
+    TaskSection(
         section: TaskSectionUiModel(type: .done, tasks: []),
         onTaskTap: { _ in }
     )
