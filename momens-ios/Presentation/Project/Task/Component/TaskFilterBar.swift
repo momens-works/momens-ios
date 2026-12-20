@@ -4,6 +4,12 @@ struct TaskFilterBar: View {
     let filters: [TaskFilterUiModel]
     let onFilterTap: (TaskFilterKind) -> Void
 
+    private var orderedFilters: [TaskFilterUiModel] {
+        TaskFilterKind.allCases.compactMap { kind in
+            filters.first { $0.kind == kind }
+        }
+    }
+
     var body: some View {
         HStack(spacing: 16) {
             Text("필터")
@@ -13,15 +19,19 @@ struct TaskFilterBar: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(filters, id: \.kind) { filter in
-                        TaskFilterChip(filter: filter) {
-                            onFilterTap(filter.kind)
-                        }
+                    ForEach(orderedFilters, id: \.kind) { filter in
+                        MomensButton(
+                            text: filter.displayText,
+                            action: { onFilterTap(filter.kind) },
+                            isSelected: filter.isSelected,
+                            type: filter.isSelected ? .primary : .white,
+                            isDropdown: true
+                        )
                     }
                 }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .overlay(alignment: .bottom) {
             MomensColor.gray200.frame(height: 1)
@@ -29,44 +39,9 @@ struct TaskFilterBar: View {
     }
 }
 
-private struct TaskFilterChip: View {
-    let filter: TaskFilterUiModel
-    let onTap: () -> Void
-
-    private var foregroundColor: Color {
-        filter.isSelected ? MomensColor.white : MomensColor.gray800
-    }
-
-    private var backgroundColor: Color {
-        filter.isSelected ? MomensColor.primary50 : MomensColor.white
-    }
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 2) {
-                Text(filter.displayText)
-                    .momensFont(.bodyM12)
-                    .lineLimit(1)
-
-                Image("ic_down")
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 18, height: 18)
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(foregroundColor)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(backgroundColor, in: RoundedRectangle(cornerRadius: 4))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(filter.kind.label), \(filter.displayText)")
-        .accessibilityAddTraits(filter.isSelected ? .isSelected : [])
-    }
-}
-
 #Preview("TaskFilterBar - 기본") {
     TaskFilterBar(filters: TaskFilterUiModel.unselected, onFilterTap: { _ in })
+        .background(MomensColor.uiBackground)
 }
 
 #Preview("TaskFilterBar - 선택") {
@@ -84,4 +59,5 @@ private struct TaskFilterChip: View {
         ],
         onFilterTap: { _ in }
     )
+    .background(MomensColor.uiBackground)
 }

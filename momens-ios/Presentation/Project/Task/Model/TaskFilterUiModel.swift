@@ -19,11 +19,32 @@ struct TaskFilterAssigneeUiModel: Identifiable, Equatable {
     let name: String
 }
 
-enum TaskFilterUiModel: Equatable {
-    case assignee([TaskFilterAssigneeUiModel])
-    case role([String])
-    case dueDate(CalendarSelection)
-    case priority([MomensImportantStatusLevel])
+struct TaskFilterUiModel: Equatable {
+    let kind: TaskFilterKind
+    private let selection: Selection
+
+    private enum Selection: Equatable {
+        case assignee([TaskFilterAssigneeUiModel])
+        case role([String])
+        case dueDate(CalendarSelection)
+        case priority([MomensImportantStatusLevel])
+    }
+
+    static func assignee(_ values: [TaskFilterAssigneeUiModel]) -> Self {
+        Self(kind: .assignee, selection: .assignee(values))
+    }
+
+    static func role(_ values: [String]) -> Self {
+        Self(kind: .role, selection: .role(values))
+    }
+
+    static func dueDate(_ value: CalendarSelection) -> Self {
+        Self(kind: .dueDate, selection: .dueDate(value))
+    }
+
+    static func priority(_ values: [MomensImportantStatusLevel]) -> Self {
+        Self(kind: .priority, selection: .priority(values))
+    }
 
     static let unselected: [TaskFilterUiModel] = [
         .assignee([]),
@@ -32,17 +53,8 @@ enum TaskFilterUiModel: Equatable {
         .priority([])
     ]
 
-    var kind: TaskFilterKind {
-        switch self {
-        case .assignee: .assignee
-        case .role: .role
-        case .dueDate: .dueDate
-        case .priority: .priority
-        }
-    }
-
     var isSelected: Bool {
-        switch self {
+        switch selection {
         case .assignee(let assignees): !assignees.isEmpty
         case .role(let roles): !roles.isEmpty
         case .dueDate(let selection): selection != .empty
@@ -51,31 +63,22 @@ enum TaskFilterUiModel: Equatable {
     }
 
     var displayText: String {
-        switch self {
+        switch selection {
         case .assignee(let assignees):
-            Self.firstWithAdditionalCount(assignees.map(\.name), fallback: kind.label)
+            assignees.first?.name.withAdditionalCount(assignees.count) ?? kind.label
         case .role(let roles):
-            Self.firstWithAdditionalCount(roles, fallback: kind.label)
+            roles.first?.withAdditionalCount(roles.count) ?? kind.label
         case .dueDate(let selection):
             switch selection {
             case .empty:
                 kind.label
             case .single(let day):
-                Self.dateText(day)
+                day.toFilterText()
             case .range(let days):
-                "\(Self.dateText(days.lowerBound))-\(Self.dateText(days.upperBound))"
+                "\(days.lowerBound.toFilterText())-\(days.upperBound.toFilterText())"
             }
         case .priority(let levels):
-            Self.firstWithAdditionalCount(levels.map(\.title), fallback: kind.label)
+            levels.first?.title.withAdditionalCount(levels.count) ?? kind.label
         }
-    }
-
-    private static func firstWithAdditionalCount(_ values: [String], fallback: String) -> String {
-        guard let first = values.first else { return fallback }
-        return values.count > 1 ? "\(first) +\(values.count - 1)" : first
-    }
-
-    private static func dateText(_ day: CalendarDay) -> String {
-        "\(day.month)/\(day.day)"
     }
 }
