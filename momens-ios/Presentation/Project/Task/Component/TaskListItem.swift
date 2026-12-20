@@ -10,7 +10,7 @@ struct TaskListItem: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(item.displayTitle)
                             .momensFont(.bodyB14)
                             .foregroundStyle(MomensColor.gray900)
