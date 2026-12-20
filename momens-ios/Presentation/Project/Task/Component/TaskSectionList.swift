@@ -4,12 +4,23 @@ struct TaskSectionList: View {
     let sections: [TaskSectionUiModel]
     let onTaskTap: (String) -> Void
 
+    private let displayOrder: [MomensStatusEditType] = [
+        .todo, .inProgress, .done, .backlog, .canceled
+    ]
+
+    private var orderedSections: [TaskSectionUiModel] {
+        displayOrder.compactMap { type in
+            sections.first { $0.type == type }
+        }
+    }
+
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 20) {
-            ForEach(sections) { section in
+            ForEach(orderedSections) { section in
                 TaskSection(section: section, onTaskTap: onTaskTap)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -46,7 +57,8 @@ struct TaskSectionList: View {
                     ]
                 ),
                 TaskSectionUiModel(type: .inProgress, tasks: []),
-                TaskSectionUiModel(type: .done, tasks: [])
+                TaskSectionUiModel(type: .done, tasks: []),
+                TaskSectionUiModel(type: .canceled, tasks: [])
             ],
             onTaskTap: { _ in }
         )

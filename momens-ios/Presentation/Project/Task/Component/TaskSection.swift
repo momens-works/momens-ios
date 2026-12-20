@@ -9,7 +9,7 @@ struct TaskSection: View {
             MomensSectionTitle(
                 section.type.label,
                 detail: section.tasks.count.formatted(),
-                iconAssetName: section.type.sectionIconAssetName
+                iconAsset: section.type.iconAsset
             )
 
             VStack(spacing: 8) {
@@ -18,18 +18,7 @@ struct TaskSection: View {
                 }
             }
         }
-    }
-}
-
-private extension MomensStatusEditType { // 원래 있는거 있지 않나 ?
-    var sectionIconAssetName: String {
-        switch self {
-        case .backlog: "ic_backlog"
-        case .todo: "ic_todo"
-        case .inProgress: "ic_inprogress"
-        case .done: "ic_done"
-        case .canceled: "ic_canceled"
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
