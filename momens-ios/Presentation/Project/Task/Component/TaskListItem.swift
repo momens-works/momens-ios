@@ -21,15 +21,15 @@ struct TaskListItem: View {
 
                         HStack(spacing: 6) {
                             if let firstRole = item.roles.first {
-                                tag(
-                                    item.roles.count > 1
-                                        ? "\(firstRole) +\(item.roles.count - 1)"
-                                        : firstRole
+                                MomensButton(
+                                    text: firstRole.withAdditionalCount(item.roles.count),
+                                    action: {},
+                                    type: .gray
                                 )
                             }
 
                             if let assignee = item.assignee {
-                                tag(assignee)
+                                MomensButton(text: assignee, action: {}, type: .gray)
                             }
                         }
                     }
@@ -52,16 +52,6 @@ struct TaskListItem: View {
         }
         .buttonStyle(MomensNoEffectButtonStyle())
     }
-
-    private func tag(_ text: String) -> some View {
-        Text(text)
-            .momensFont(.bodyM12)
-            .foregroundStyle(MomensColor.gray700)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(MomensColor.gray100, in: RoundedRectangle(cornerRadius: 4))
-    }
 }
 
 private struct TaskListItemFooter: View {
@@ -76,10 +66,8 @@ private struct TaskListItemFooter: View {
                     .resizable()
                     .frame(width: 18, height: 18)
 
-                if let dueDate {
-                    Text(dueDate)
-                        .momensFont(.bodyM12)
-                }
+                Text(dueDate ?? "-")
+                    .momensFont(.bodyM12)
             }
 
             Spacer(minLength: 0)
