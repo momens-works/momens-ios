@@ -89,10 +89,10 @@ private struct BriefSignalFilterSummaryPreview: View {
 
     private let filters: [BriefSignalSummaryFilter] = [
         BriefSignalSummaryFilter(type: .all, label: "All", count: 5),
-        BriefSignalSummaryFilter(type: .decision, label: "Decision", count: 2),
         BriefSignalSummaryFilter(type: .risk, label: "Risk", count: 1),
+        BriefSignalSummaryFilter(type: .change, label: "Change", count: 0),
         BriefSignalSummaryFilter(type: .question, label: "Question", count: 1),
-        BriefSignalSummaryFilter(type: .change, label: "Change", count: 0)
+        BriefSignalSummaryFilter(type: .decision, label: "Decision", count: 2)
     ]
 
     private let allSummaries: [BriefSignalItemUiModel] = [
