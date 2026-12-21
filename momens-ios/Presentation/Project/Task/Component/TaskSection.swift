@@ -33,6 +33,7 @@ struct TaskSection: View {
                     roles: ["iOS", "Design"],
                     assignee: "혜민",
                     dueDate: "12/19",
+                    isOverdue: true,
                     priority: .medium,
                     attachmentCount: 2
                 )

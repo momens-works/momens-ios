@@ -20,17 +20,11 @@ struct TaskListItem: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                         HStack(spacing: 6) {
-                            if let firstRole = item.roles.first {
-                                MomensButton(
-                                    text: firstRole.withAdditionalCount(item.roles.count),
-                                    action: {},
-                                    type: .gray
-                                )
+                            if let displayRole = item.displayRole {
+                                TaskListTag(text: displayRole.withAdditionalCount(item.roles.count))
                             }
 
-                            if let assignee = item.assignee {
-                                MomensButton(text: assignee, action: {}, type: .gray)
-                            }
+                            TaskListTag(text: item.assignee ?? "미지정")
                         }
                     }
 
@@ -41,6 +35,7 @@ struct TaskListItem: View {
 
                 TaskListItemFooter(
                     dueDate: item.dueDate,
+                    isOverdue: item.isOverdue,
                     priority: item.priority,
                     attachmentCount: item.attachmentCount
                 )
@@ -54,8 +49,22 @@ struct TaskListItem: View {
     }
 }
 
+private struct TaskListTag: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .momensFont(.bodyM12)
+            .foregroundStyle(MomensColor.gray700)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(MomensColor.gray100, in: .rect(cornerRadius: 4))
+    }
+}
+
 private struct TaskListItemFooter: View {
     let dueDate: String?
+    let isOverdue: Bool
     let priority: MomensImportantStatusLevel
     let attachmentCount: Int
 
@@ -69,6 +78,7 @@ private struct TaskListItemFooter: View {
                 Text(dueDate ?? "-")
                     .momensFont(.bodyM12)
             }
+            .foregroundStyle(dueDate != nil && isOverdue ? MomensColor.pointRed : MomensColor.gray600)
 
             Spacer(minLength: 0)
 
@@ -99,6 +109,7 @@ private struct TaskListItemFooter: View {
             roles: ["Android"],
             assignee: "강채원",
             dueDate: "9/25",
+            isOverdue: false,
             priority: .low,
             attachmentCount: 2
         ),
@@ -116,6 +127,7 @@ private struct TaskListItemFooter: View {
             roles: ["Android", "iOS", "PM"],
             assignee: "혜민",
             dueDate: nil,
+            isOverdue: false,
             priority: .high,
             attachmentCount: 0
         ),

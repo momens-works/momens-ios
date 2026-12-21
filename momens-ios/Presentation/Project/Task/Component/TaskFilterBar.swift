@@ -31,16 +31,16 @@ struct TaskFilterBar: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .overlay(alignment: .bottom) {
-            MomensColor.gray200.frame(height: 1)
-        }
     }
 }
 
 #Preview("TaskFilterBar - 기본") {
     TaskFilterBar(filters: TaskFilterUiModel.unselected, onFilterTap: { _ in })
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) {
+            MomensColor.gray200.frame(height: 1)
+        }
         .background(MomensColor.uiBackground)
 }
 
@@ -59,5 +59,10 @@ struct TaskFilterBar: View {
         ],
         onFilterTap: { _ in }
     )
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .overlay(alignment: .bottom) {
+        MomensColor.gray200.frame(height: 1)
+    }
     .background(MomensColor.uiBackground)
 }

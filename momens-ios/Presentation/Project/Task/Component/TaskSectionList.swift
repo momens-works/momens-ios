@@ -37,6 +37,7 @@ struct TaskSectionList: View {
                             roles: ["Design", "iOS"],
                             assignee: "혜민",
                             dueDate: "12/23",
+                            isOverdue: false,
                             priority: .medium,
                             attachmentCount: 1
                         )
@@ -51,6 +52,7 @@ struct TaskSectionList: View {
                             roles: ["iOS"],
                             assignee: "혜민",
                             dueDate: "12/19",
+                            isOverdue: true,
                             priority: .high,
                             attachmentCount: 2
                         )
