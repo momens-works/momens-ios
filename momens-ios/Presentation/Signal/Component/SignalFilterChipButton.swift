@@ -11,8 +11,7 @@ struct SignalFilterChipButton: View {
             action: action,
             typography: .bodyB12,
             textColor: isSelected ? MomensColor.white : MomensColor.gray400,
-            backgroundColor: isSelected ? MomensColor.primary100 : MomensColor.white,
-            usesNoEffectStyle: true
+            backgroundColor: isSelected ? MomensColor.primary100 : MomensColor.white
         )
     }
 }

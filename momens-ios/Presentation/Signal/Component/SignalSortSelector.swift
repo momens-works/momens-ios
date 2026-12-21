@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SignalSortSelector: View {
-    let sortType: MomensSignalSortType
+    let sortType: SignalSortType
     let onSortTap: () -> Void
 
     var body: some View {
@@ -16,6 +16,7 @@ struct SignalSortSelector: View {
                     .frame(width: 16, height: 16)
             }
             .foregroundStyle(MomensColor.gray600)
+            .padding(.vertical, 12)
         }
         .buttonStyle(MomensNoEffectButtonStyle())
     }

@@ -7,18 +7,7 @@ struct MomensChipButton: View {
     let typography: MomensTypography
     let textColor: Color
     let backgroundColor: Color
-    var usesNoEffectStyle = false
-
-    @ViewBuilder
     var body: some View {
-        if usesNoEffectStyle {
-            chipButton.buttonStyle(MomensNoEffectButtonStyle())
-        } else {
-            chipButton.buttonStyle(.plain)
-        }
-    }
-
-    private var chipButton: some View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text(label)
@@ -33,5 +22,6 @@ struct MomensChipButton: View {
             .padding(.vertical, 4)
             .background(backgroundColor, in: .capsule)
         }
+        .buttonStyle(MomensNoEffectButtonStyle())
     }
 }

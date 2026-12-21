@@ -6,14 +6,13 @@ struct SignalFilterHeader: View {
 
     let selectedTab: SignalReviewTab
     let selectedFilter: MomensSignalFilterType
-    let sortType: MomensSignalSortType
+    let sortType: SignalSortType
 
     let onTabTap: (SignalReviewTab) -> Void
     let onFilterTap: (MomensSignalFilterType) -> Void
     let onSortTap: () -> Void
 
-    // 브리프랑 순서가 다름 ,, 물어봐야지 ,,
-    private let filterOrder: [MomensSignalFilterType] = [.all, .risk, .question, .change, .decision]
+    private let filterOrder: [MomensSignalFilterType] = [.all, .risk, .change, .question, .decision]
 
     var body: some View {
         VStack(spacing: 0) {

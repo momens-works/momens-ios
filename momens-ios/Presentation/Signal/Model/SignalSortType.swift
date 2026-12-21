@@ -1,4 +1,4 @@
-enum MomensSignalSortType: Hashable {
+enum SignalSortType: Hashable {
     case minsuUrgency
     case newestFirst
     case oldestFirst
