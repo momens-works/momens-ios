@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SignalDetailBottomSheet: View {
+    @State private var expandedEvidenceIDs: Set<String>?
     let type: MomensSignalTagType
     let status: String
     let title: String
@@ -43,7 +44,7 @@ struct SignalDetailBottomSheet: View {
                 title: title,
                 impact: impact
             )
-            SignalDetailEvidenceSection(evidence: evidence)
+            SignalDetailEvidenceSection(evidence: evidence, expandedIDs: $expandedEvidenceIDs)
             MomensTextBox(text: minsuMessage)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
