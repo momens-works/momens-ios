@@ -48,7 +48,7 @@ private struct BriefSignalFilterButtonRow: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(visibleFilters) { filter in
-                    MomensChipButton(
+                    BriefChipButton(
                         label: filter.label,
                         action: { onFilterTap(filter.type) },
                         count: filter.count,
