@@ -32,33 +32,22 @@ struct MomensModal: View {
             }
 
             HStack(spacing: 8) {
-                ModalButton(title: cancelText, backgroundColor: MomensColor.gray300, action: onCancel)
+                MomensCtaButton(action: onCancel, type: .cancel, verticalPadding: 12, horizontalPadding: 4) {
+                    Text(cancelText)
+                        .foregroundStyle(MomensColor.white)
+                        .momensFont(.bodyB16)
+                }
 
-                ModalButton(title: confirmText, backgroundColor: MomensColor.primary100, action: onConfirm)
+                MomensCtaButton(action: onConfirm, verticalPadding: 12, horizontalPadding: 4) {
+                    Text(confirmText)
+                        .foregroundStyle(MomensColor.white)
+                        .momensFont(.bodyB16)
+                }
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
         .background(MomensColor.white, in: .rect(cornerRadius: 20))
-    }
-}
-
-private struct ModalButton: View {
-    let title: String
-    let backgroundColor: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .foregroundStyle(MomensColor.white)
-                .momensFont(.bodyB16)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .padding(.horizontal, 4)
-                .background(backgroundColor, in: .rect(cornerRadius: 8))
-        }
-        .buttonStyle(MomensNoEffectButtonStyle())
     }
 }
 

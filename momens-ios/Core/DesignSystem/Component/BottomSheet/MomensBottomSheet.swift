@@ -4,14 +4,12 @@ extension View {
     func momensBottomSheet(
         isPresented: Binding<Bool>,
         showsDragHandle: Bool = true,
-        contentDragToDismiss: Bool = true,
         @ViewBuilder content: @escaping () -> some View
     ) -> some View {
         modifier(
             MomensBottomSheetModifier(
                 isPresented: isPresented,
                 showsDragHandle: showsDragHandle,
-                contentDragToDismiss: contentDragToDismiss,
                 sheetContent: content
             )
         )
@@ -21,15 +19,12 @@ extension View {
 private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     @Binding var isPresented: Bool
     let showsDragHandle: Bool
-    let contentDragToDismiss: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
 
-    private var dismissDragGesture: some Gesture {
-        DragGesture().onEnded { value in
-            if value.translation.height > 100 {
-                isPresented = false
-            }
-        }
+    @State private var sheetHeight: CGFloat = 0
+
+    private var detents: Set<PresentationDetent> {
+        sheetHeight > 0 ? [.height(sheetHeight)] : [.medium]
     }
 
     private static func clearFocus() {
@@ -42,42 +37,33 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(isPresented: $isPresented) {
-            GeometryReader { geometry in
-                ZStack(alignment: .bottom) {
-                    MomensColor.uiBlackBackground
-                        .ignoresSafeArea()
-                        .onTapGesture { isPresented = false }
+        content.sheet(isPresented: $isPresented) {
+            sheetContent()
+                .frame(maxWidth: .infinity)
+                .padding(.top, showsDragHandle ? MomensDragHandle.height : 0)
+                .contentShape(.rect)
+                .onTapGesture {
+                    Task { @MainActor in
+                        Self.clearFocus()
+                    }
+                }
+                .onGeometryChange(
+                    for: CGFloat.self,
+                    of: { $0.size.height + $0.safeAreaInsets.bottom },
+                    action: { sheetHeight = $0 }
+                )
+                .presentationDetents(detents)
+                .presentationDragIndicator(.hidden)
+                .presentationCornerRadius(20)
+                .presentationBackground(alignment: .top) {
+                    ZStack(alignment: .top) {
+                        MomensColor.white
 
-                    VStack(spacing: 0) {
                         if showsDragHandle {
                             MomensDragHandle()
-                                .gesture(dismissDragGesture)
                         }
-
-                        sheetContent()
-                            .frame(maxWidth: .infinity)
-                            .contentShape(.rect)
-                            .onTapGesture {
-                                Task { @MainActor in
-                                    Self.clearFocus()
-                                }
-                            }
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(maxHeight: geometry.size.height, alignment: .bottom)
-                    .background {
-                        UnevenRoundedRectangle(
-                            topLeadingRadius: 20,
-                            topTrailingRadius: 20
-                        )
-                        .fill(MomensColor.white)
-                        .ignoresSafeArea(edges: .bottom)
-                    }
-                    .gesture(dismissDragGesture, including: contentDragToDismiss ? .all : .subviews)
                 }
-            }
-            .presentationBackground(.clear)
         }
     }
 }

@@ -42,7 +42,7 @@ struct SignalSortBottomSheet: View {
         } label: {
             Text(sort.title)
                 .momensFont(.bodyM14)
-                .foregroundStyle(isSelected ? MomensColor.primary100 : MomensColor.gray500)
+                .foregroundStyle(isSelected ? MomensColor.primary100 : MomensColor.gray600)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 12)

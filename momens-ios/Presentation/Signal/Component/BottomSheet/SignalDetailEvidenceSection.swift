@@ -14,7 +14,7 @@ struct SignalDetailEvidenceSection: View {
                     type: item.source,
                     time: item.time,
                     items: item.items,
-                    initiallyExpanded: item.id == evidence.first?.id
+                    initiallyExpanded: evidence.count < 3
                 )
             }
         }

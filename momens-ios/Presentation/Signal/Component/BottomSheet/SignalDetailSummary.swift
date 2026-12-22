@@ -14,7 +14,6 @@ struct SignalDetailSummary: View {
                 Text(status)
                     .momensFont(.bodyM12)
                     .foregroundStyle(MomensColor.gray400)
-
             }
 
             VStack(alignment: .leading, spacing: 8) {

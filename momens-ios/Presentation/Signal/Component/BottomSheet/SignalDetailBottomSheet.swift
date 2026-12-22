@@ -22,6 +22,8 @@ struct SignalDetailBottomSheet: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
+            .frame(maxHeight: UIScreen.main.bounds.height * 0.7)
+            .padding(.bottom, 20)
 
             SignalDetailActions(
                 onDelete: onDelete,
@@ -47,7 +49,6 @@ struct SignalDetailBottomSheet: View {
             MomensTextBox(text: minsuMessage)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 20)
     }
 }
 
@@ -57,7 +58,7 @@ private struct SignalDetailBottomSheetPreview: View {
     var body: some View {
         MomensColor.uiBackground
             .ignoresSafeArea()
-            .momensBottomSheet(isPresented: $isPresented, contentDragToDismiss: false) {
+            .momensBottomSheet(isPresented: $isPresented) {
                 SignalDetailBottomSheet(
                     type: .risk,
                     status: "Needs action",

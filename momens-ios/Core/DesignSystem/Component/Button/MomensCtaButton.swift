@@ -4,6 +4,8 @@ struct MomensCtaButton<Content: View>: View {
     let action: () -> Void
     var type: MomensCtaType = .default
     var isEnabled = true
+    var verticalPadding: CGFloat = 16
+    var horizontalPadding: CGFloat = 0
     @ViewBuilder let content: () -> Content
 
     private var backgroundColor: Color {
@@ -22,7 +24,8 @@ struct MomensCtaButton<Content: View>: View {
         Button(action: action) {
             content()
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
+                .padding(.vertical, verticalPadding)
+                .padding(.horizontal, horizontalPadding)
                 .background(backgroundColor, in: .rect(cornerRadius: 8))
         }
         .buttonStyle(MomensNoEffectButtonStyle())

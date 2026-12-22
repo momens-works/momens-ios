@@ -15,13 +15,13 @@ struct SignalDetailActions: View {
                     .padding(16)
                     .foregroundStyle(MomensColor.gray500)
                     .background(MomensColor.gray100, in: RoundedRectangle(cornerRadius: 8))
-
                     .overlay {
                         RoundedRectangle(cornerRadius: 8)
                             .stroke(MomensColor.gray200, lineWidth: 1)
                     }
             }
             .buttonStyle(MomensNoEffectButtonStyle())
+            .accessibilityLabel("시그널 삭제")
 
             MomensCtaButton(action: onMarkReviewed, type: .cancel) {
                 Text("검토 완료")
