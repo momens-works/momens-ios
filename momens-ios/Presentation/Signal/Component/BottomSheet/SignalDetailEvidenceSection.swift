@@ -17,7 +17,7 @@ struct SignalDetailEvidenceSection: View {
                     items: item.items,
                     initiallyExpanded: evidence.count < 3,
                     expanded: Binding(
-                        get: { expandedIDs?.contains(item.id) ?? evidence.count < 3 },
+                        get: { expandedIDs?.contains(item.id) ?? (evidence.count < 3) },
                         set: { isExpanded in
                             var ids = expandedIDs ?? (evidence.count < 3 ? Set(evidence.map(\.id)) : [])
                             if isExpanded {
