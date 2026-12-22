@@ -74,11 +74,12 @@ private struct TaskListItemFooter: View {
                 Image("ic_calendar")
                     .resizable()
                     .frame(width: 18, height: 18)
+                    .foregroundStyle(MomensColor.gray600)
 
                 Text(dueDate ?? "-")
                     .momensFont(.bodyM12)
+                    .foregroundStyle(dueDate != nil && isOverdue ? MomensColor.pointRed : MomensColor.gray600)
             }
-            .foregroundStyle(dueDate != nil && isOverdue ? MomensColor.pointRed : MomensColor.gray600)
 
             Spacer(minLength: 0)
 
