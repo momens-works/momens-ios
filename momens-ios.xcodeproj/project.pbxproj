@@ -24,6 +24,7 @@
 		B10000000000000000000104 /* APIClientErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000204 /* APIClientErrorTests.swift */; };
 		B10000000000000000000105 /* SplashViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000205 /* SplashViewModelTests.swift */; };
 		B10000000000000000000106 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000206 /* StubURLProtocol.swift */; };
+		B10000000000000000000107 /* KeychainTokenStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000207 /* KeychainTokenStoreTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,6 +46,7 @@
 		B10000000000000000000201 /* SignInFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInFakes.swift; sourceTree = "<group>"; };
 		B10000000000000000000202 /* SignInRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInRepositoryTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000203 /* APIClientAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientAuthTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000207 /* KeychainTokenStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTokenStoreTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000204 /* APIClientErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientErrorTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000205 /* SplashViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModelTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000206 /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
@@ -225,9 +227,18 @@
 		B10000000000000000000301 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				B10000000000000000000309 /* Local */,
 				B10000000000000000000302 /* Network */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000309 /* Local */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000207 /* KeychainTokenStoreTests.swift */,
+			);
+			path = Local;
 			sourceTree = "<group>";
 		};
 		B10000000000000000000302 /* Network */ = {
@@ -416,6 +427,7 @@
 				B10000000000000000000104 /* APIClientErrorTests.swift in Sources */,
 				B10000000000000000000105 /* SplashViewModelTests.swift in Sources */,
 				B10000000000000000000106 /* StubURLProtocol.swift in Sources */,
+				B10000000000000000000107 /* KeychainTokenStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

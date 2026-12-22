@@ -2,9 +2,15 @@ import Foundation
 import Security
 
 nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
+    private struct Session: Codable {
+        let accessToken: AccessToken
+        let refreshToken: RefreshToken
+    }
+
     private enum Account {
-        static let accessToken = "access_token"
-        static let refreshToken = "refresh_token"
+        static let session = "session"
+        static let legacyAccessToken = "access_token"
+        static let legacyRefreshToken = "refresh_token"
     }
 
     private let service: String
@@ -14,21 +20,25 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
     }
 
     var accessToken: AccessToken? {
-        read(account: Account.accessToken).map(AccessToken.init)
+        readSession()?.accessToken
     }
 
     var refreshToken: RefreshToken? {
-        read(account: Account.refreshToken).map(RefreshToken.init)
+        readSession()?.refreshToken
     }
 
     func save(accessToken: AccessToken, refreshToken: RefreshToken) throws {
-        try write(accessToken.value, account: Account.accessToken)
-        try write(refreshToken.value, account: Account.refreshToken)
+        let session = Session(accessToken: accessToken, refreshToken: refreshToken)
+        guard let data = try? JSONEncoder().encode(session) else {
+            throw TokenStoreError.saveFailed(status: errSecParam)
+        }
+        try write(data, account: Account.session)
     }
 
     func clear() {
-        delete(account: Account.accessToken)
-        delete(account: Account.refreshToken)
+        delete(account: Account.session)
+        delete(account: Account.legacyAccessToken)
+        delete(account: Account.legacyRefreshToken)
     }
 
     private func baseQuery(account: String) -> [String: Any] {
@@ -39,8 +49,8 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
         ]
     }
 
-    private func read(account: String) -> String? {
-        var query = baseQuery(account: account)
+    private func readSession() -> Session? {
+        var query = baseQuery(account: Account.session)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -51,11 +61,10 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
         else {
             return nil
         }
-        return String(data: data, encoding: .utf8)
+        return try? JSONDecoder().decode(Session.self, from: data)
     }
 
-    private func write(_ value: String, account: String) throws {
-        let data = Data(value.utf8)
+    private func write(_ data: Data, account: String) throws {
         let updateStatus = SecItemUpdate(
             baseQuery(account: account) as CFDictionary,
             [kSecValueData as String: data] as CFDictionary
@@ -67,7 +76,7 @@ nonisolated final class KeychainTokenStore: TokenStore, @unchecked Sendable {
         case errSecItemNotFound:
             var query = baseQuery(account: account)
             query[kSecValueData as String] = data
-            query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             let addStatus = SecItemAdd(query as CFDictionary, nil)
             guard addStatus == errSecSuccess else {
                 throw TokenStoreError.saveFailed(status: addStatus)

@@ -1,6 +1,10 @@
 final class DIContainer {
     lazy var googleSignInLauncher: GoogleSignInLauncher = GIDGoogleSignInLauncher()
-    lazy var tokenStore: TokenStore = KeychainTokenStore()
+    lazy var tokenStore: TokenStore = {
+        let store = KeychainTokenStore()
+        FirstLaunchTokenCleaner().clearStaleSessionIfNeeded(in: store)
+        return store
+    }()
     lazy var onboardingStore: OnboardingStore = UserDefaultsOnboardingStore()
     lazy var tokenRefresher: any TokenRefreshing = TokenRefresher { [unowned self] in
         await self.refreshSession()
