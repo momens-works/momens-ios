@@ -22,7 +22,6 @@ struct SignalDetailBottomSheet: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            .frame(maxHeight: UIScreen.main.bounds.height * 0.7)
             .padding(.bottom, 20)
 
             SignalDetailActions(
@@ -31,9 +30,8 @@ struct SignalDetailBottomSheet: View {
                 onRegisterTask: onRegisterTask
             )
         }
-        .padding(.top, 16)
         .padding(.bottom, 20)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .background(MomensColor.white)
     }
 
