@@ -623,7 +623,7 @@ extension UiState {
 
 SwiftUI 컨트롤을 직접 꾸미기 전에 Button, TextField, Header, Tag, Loading, Snackbar, BottomSheet 같은 기존 프로젝트 컴포넌트가 있는지 먼저 확인합니다.
 
-바텀시트는 화면마다 `.sheet`를 따로 설정하지 말고, 공용 Momens 바텀시트 컴포넌트(`.sheet` + `.presentationDetents` 기반)를 사용합니다.
+바텀시트는 화면마다 `.sheet`를 따로 설정하지 말고, 공용 Momens 바텀시트 컴포넌트(`UIPresentationController` 기반)를 사용합니다.
 
 새 컴포넌트를 만들 때는 프로젝트 색상, 타이포그래피, 간격 토큰을 우선 사용합니다.
 

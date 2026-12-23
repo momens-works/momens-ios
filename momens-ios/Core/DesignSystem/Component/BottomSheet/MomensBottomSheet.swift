@@ -15,6 +15,8 @@ extension View {
     }
 
     /// `content`가 화면보다 길면 스크롤되고, `footer`는 항상 시트 하단에 고정됩니다.
+    ///
+    /// 시트는 별도 호스팅 컨트롤러에 표시되므로 `@Environment` 값은 전달되지 않습니다.
     func momensBottomSheet(
         isPresented: Binding<Bool>,
         showsDragHandle: Bool = true,
@@ -38,82 +40,107 @@ private struct MomensBottomSheetModifier<SheetContent: View, SheetFooter: View>:
     @ViewBuilder let sheetContent: () -> SheetContent
     @ViewBuilder let sheetFooter: () -> SheetFooter
 
-    @State private var contentHeight: CGFloat = 0
-    @State private var footerHeight: CGFloat = 0
-
-    private var handleHeight: CGFloat {
-        showsDragHandle ? MomensDragHandle.height : 0
+    func body(content: Content) -> some View {
+        content.background {
+            // 화면의 상태 변경이 시트에도 반영되도록 콘텐츠를 여기서 만들어 전달합니다.
+            MomensBottomSheetPresenter(
+                isPresented: $isPresented,
+                sheet: isPresented ? AnyView(sheet) : nil
+            )
+            .accessibilityHidden(true)
+        }
     }
 
-    // detent 높이는 하단 safe area를 제외한 값이므로 safe area를 더하지 않습니다.
-    private var detents: Set<PresentationDetent> {
-        guard contentHeight > 0 else { return [.medium] }
-        return [.height((handleHeight + contentHeight + footerHeight).rounded(.up))]
-    }
-
-    private static func clearFocus() {
-        UIApplication.shared.sendAction(
-            #selector(UIResponder.resignFirstResponder),
-            to: nil,
-            from: nil,
-            for: nil
+    private var sheet: some View {
+        MomensBottomSheetContainer(
+            showsDragHandle: showsDragHandle,
+            content: sheetContent(),
+            footer: sheetFooter()
         )
     }
+}
 
-    func body(content: Content) -> some View {
-        content.sheet(isPresented: $isPresented) {
+struct MomensBottomSheetContainer<Content: View, Footer: View>: View {
+    let showsDragHandle: Bool
+    let content: Content
+    let footer: Footer
+
+    @Environment(\.bottomSheetHeightDidChange) private var heightDidChange
+
+    var body: some View {
+        MomensBottomSheetLayout {
             VStack(spacing: 0) {
-                // 시트 높이에 영향받지 않도록 스크롤 안쪽의 콘텐츠 높이를 측정합니다.
-                ScrollView {
-                    sheetContent()
-                        .frame(maxWidth: .infinity)
-                        .onGeometryChange(
-                            for: CGFloat.self,
-                            of: { $0.size.height },
-                            action: { contentHeight = $0 }
-                        )
+                if showsDragHandle {
+                    MomensDragHandle()
                 }
-                .scrollBounceBehavior(.basedOnSize)
+            }
+            .frame(maxWidth: .infinity)
 
-                sheetFooter()
+            ScrollView {
+                content
                     .frame(maxWidth: .infinity)
-                    .onGeometryChange(
-                        for: CGFloat.self,
-                        of: { $0.size.height },
-                        action: { footerHeight = $0 }
-                    )
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { _ in heightDidChange() })
             }
-            .padding(.top, handleHeight)
-            .contentShape(.rect)
-            .onTapGesture {
-                Task { @MainActor in
-                    Self.clearFocus()
-                }
-            }
-            .presentationDetents(detents)
-            .presentationDragIndicator(.hidden)
-            .presentationCornerRadius(20)
-            .presentationBackground(alignment: .top) {
-                ZStack(alignment: .top) {
-                    MomensColor.white
+            .scrollBounceBehavior(.basedOnSize)
 
-                    if showsDragHandle {
-                        MomensDragHandle()
-                    }
-                }
+            VStack(spacing: 0) {
+                footer
             }
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }, action: { _ in heightDidChange() })
+        }
+        .contentShape(.rect)
+        .onTapGesture {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
     }
 }
 
-private struct MomensDragHandle: View {
-    static let height: CGFloat = 35
+/// 손잡이, 본문, 하단 영역을 쌓습니다. 제안된 높이를 넘을 때만 본문을 줄입니다.
+private struct MomensBottomSheetLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        let height = idealHeights(width: width, subviews: subviews).reduce(0, +)
+        return CGSize(width: width, height: min(height, proposal.height ?? height))
+    }
 
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var heights = idealHeights(width: bounds.width, subviews: subviews)
+        heights[1] = max(0, bounds.height - heights[0] - heights[2])
+
+        var y = bounds.minY
+        for (subview, height) in zip(subviews, heights) {
+            subview.place(
+                at: CGPoint(x: bounds.minX, y: y),
+                proposal: ProposedViewSize(width: bounds.width, height: height)
+            )
+            y += height
+        }
+    }
+
+    private func idealHeights(width: CGFloat, subviews: Subviews) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+    }
+}
+
+private struct BottomSheetHeightDidChangeKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var bottomSheetHeightDidChange: () -> Void {
+        get { self[BottomSheetHeightDidChangeKey.self] }
+        set { self[BottomSheetHeightDidChangeKey.self] = newValue }
+    }
+}
+
+private struct MomensDragHandle: View {
     var body: some View {
         Capsule()
             .fill(MomensColor.gray100)
             .frame(width: 73, height: 3)
             .padding(.vertical, 16)
+            .accessibilityHidden(true)
     }
 }
 

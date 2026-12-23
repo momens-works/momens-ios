@@ -602,7 +602,7 @@ extension UiState {
 
 Before styling SwiftUI controls directly, check existing project components for UI such as Button, TextField, Header, Tag, Loading, Snackbar, and BottomSheet.
 
-For bottom sheets, use the shared Momens bottom sheet component (built on `.sheet` + `.presentationDetents`) instead of configuring `.sheet` per screen.
+For bottom sheets, use the shared Momens bottom sheet component (built on `UIPresentationController`) instead of configuring `.sheet` per screen.
 
 When creating new components, prioritize project colors, typography, and spacing tokens.
 
