@@ -29,7 +29,7 @@ struct MomensButton: View {
             .padding(.vertical, 4)
             .background(resolvedType.backgroundColor, in: .rect(cornerRadius: 4))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MomensNoEffectButtonStyle())
     }
 }
 
