@@ -68,6 +68,31 @@ final class APIClientAuthTests: XCTestCase {
         XCTAssertEqual(response.value, "none")
     }
 
+    func testQueryItemsAreAppendedToURL() async throws {
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("old"), refreshToken: RefreshToken("r1"))
+        let recorder = QueryRecorder()
+        StubURLProtocol.setHandler { request in
+            recorder.query = request.url?.query
+            return (200, #"{"value":"ok"}"#)
+        }
+
+        let _: PingResponse = try await makeClient(tokenStore: tokenStore).request(TestAPI.search)
+
+        XCTAssertEqual(recorder.query, "cursor=abc&filter=risk")
+        XCTAssertEqual(StubURLProtocol.paths, ["/api/ping"])
+    }
+
+    func testRequestIncludesAPIVersionHeader() async throws {
+        let tokenStore = FakeTokenStore(accessToken: AccessToken("old"), refreshToken: RefreshToken("r1"))
+        StubURLProtocol.setHandler { request in
+            (200, request.value(forHTTPHeaderField: "API-Version") == "1" ? #"{"value":"1"}"# : #"{"value":"none"}"#)
+        }
+
+        let response: PingResponse = try await makeClient(tokenStore: tokenStore).request(TestAPI.open)
+
+        XCTAssertEqual(response.value, "1")
+    }
+
     private func makeClient(
         tokenStore: TokenStore,
         refresher: any TokenRefreshing = FakeTokenRefresher { false }
@@ -100,6 +125,16 @@ private nonisolated final class FakeTokenRefresher: TokenRefreshing, @unchecked 
     }
 }
 
+private nonisolated final class QueryRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: String?
+
+    var query: String? {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
+}
+
 private nonisolated struct PingResponse: Decodable {
     let value: String
 }
@@ -107,12 +142,19 @@ private nonisolated struct PingResponse: Decodable {
 private nonisolated enum TestAPI: EndPoint {
     case ping
     case open
+    case search
 
     var path: String { "/api/ping" }
     var method: HTTPMethod { .get }
+    var queryItems: [URLQueryItem] {
+        switch self {
+        case .search: [URLQueryItem(name: "cursor", value: "abc"), URLQueryItem(name: "filter", value: "risk")]
+        case .ping, .open: []
+        }
+    }
     var requiresAuth: Bool {
         switch self {
-        case .ping: true
+        case .ping, .search: true
         case .open: false
         }
     }

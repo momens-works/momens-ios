@@ -58,7 +58,13 @@ nonisolated final class APIClient: Sendable {
     }
 
     private func makeURLRequest(_ endPoint: EndPoint) throws -> URLRequest {
-        guard let url = URL(string: baseURL + endPoint.path) else {
+        guard var components = URLComponents(string: baseURL + endPoint.path) else {
+            throw APIError.invalidURL
+        }
+        if !endPoint.queryItems.isEmpty {
+            components.queryItems = endPoint.queryItems
+        }
+        guard let url = components.url else {
             throw APIError.invalidURL
         }
 

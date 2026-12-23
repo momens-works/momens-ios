@@ -11,5 +11,5 @@ enum AppConfig {
         return value
     }()
 
-    static let requestTimeout: TimeInterval = 10
+    nonisolated static let requestTimeout: TimeInterval = 10
 }
