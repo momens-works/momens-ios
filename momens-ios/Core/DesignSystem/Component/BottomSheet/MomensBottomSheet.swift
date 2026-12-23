@@ -21,6 +21,10 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     let showsDragHandle: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
 
+    @State private var dragOffset: CGFloat = 0
+    private let presentationAnimation = Animation.spring(duration: 0.45, bounce: 0)
+    private let dismissalAnimation = Animation.spring(duration: 0.3, bounce: 0)
+
     private static func clearFocus() {
         UIApplication.shared.sendAction(
             #selector(UIResponder.resignFirstResponder),
@@ -49,15 +53,9 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
 
                                     if showsDragHandle {
                                         MomensDragHandle()
+                                            .frame(maxWidth: .infinity)
                                             .contentShape(Rectangle())
-                                            .gesture(
-                                                DragGesture(minimumDistance: 20)
-                                                    .onEnded { value in
-                                                        if value.translation.height > 80 {
-                                                            dismiss()
-                                                        }
-                                                    }
-                                            )
+                                            .gesture(dragGesture)
                                     }
                                 }
                             }
@@ -73,6 +71,7 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
                                     .offset(y: geometry.safeAreaInsets.bottom)
                             }
                             .compositingGroup()
+                            .offset(y: dragOffset)
                             .transition(.move(edge: .bottom))
                             .zIndex(1)
                     }
@@ -81,7 +80,24 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
             }
             .allowsHitTesting(isPresented)
         }
-        .animation(.easeInOut(duration: 0.3), value: isPresented)
+        .animation(isPresented ? presentationAnimation : dismissalAnimation, value: isPresented)
+        .onChange(of: isPresented) { _, presented in
+            if presented { dragOffset = 0 }
+        }
+    }
+
+    private var dragGesture: some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .global)
+            .onChanged { value in
+                dragOffset = max(0, value.translation.height)
+            }
+            .onEnded { value in
+                if value.translation.height > 80 || value.predictedEndTranslation.height > 200 {
+                    dismiss()
+                } else {
+                    withAnimation(dismissalAnimation) { dragOffset = 0 }
+                }
+            }
     }
 
     private func dismiss() {
