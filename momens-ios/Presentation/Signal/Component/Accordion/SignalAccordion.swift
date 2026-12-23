@@ -5,36 +5,25 @@ struct SignalAccordion: View {
     let time: String
     let items: [SignalAccordionItem]
 
-    @State private var localExpanded: Bool
-    private let sharedExpanded: Binding<Bool>?
+    @State private var expanded: Bool
 
     init(
         type: MomensSourceType,
         time: String,
         items: [SignalAccordionItem],
-        initiallyExpanded: Bool = false,
-        expanded: Binding<Bool>? = nil
+        initiallyExpanded: Bool = false
     ) {
         self.type = type
         self.time = time
         self.items = items
-        _localExpanded = State(initialValue: initiallyExpanded)
-        sharedExpanded = expanded
-    }
-
-    private var expanded: Bool {
-        sharedExpanded?.wrappedValue ?? localExpanded
+        _expanded = State(initialValue: initiallyExpanded)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             SignalAccordionHeader(type: type, time: time, expanded: expanded) {
                 withAnimation(.smooth(duration: 0.3)) {
-                    if let sharedExpanded {
-                        sharedExpanded.wrappedValue.toggle()
-                    } else {
-                        localExpanded.toggle()
-                    }
+                    expanded.toggle()
                 }
             }
 

@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct SignalDetailBottomSheet: View {
-    @State private var expandedEvidenceIDs: Set<String>?
     let type: MomensSignalTagType
     let status: String
     let title: String
@@ -9,34 +8,7 @@ struct SignalDetailBottomSheet: View {
     let evidence: [SignalDetailEvidenceUiModel]
     let minsuMessage: String
 
-    let onDelete: () -> Void
-    let onMarkReviewed: () -> Void
-    let onRegisterTask: () -> Void
-
     var body: some View {
-        VStack(spacing: 0) {
-            ViewThatFits(in: .vertical) {
-                detailContent
-
-                ScrollView {
-                    detailContent
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
-            .padding(.bottom, 20)
-
-            SignalDetailActions(
-                onDelete: onDelete,
-                onMarkReviewed: onMarkReviewed,
-                onRegisterTask: onRegisterTask
-            )
-        }
-        .padding(.bottom, 20)
-        .padding(.horizontal, 16)
-        .background(MomensColor.white)
-    }
-
-    private var detailContent: some View {
         VStack(alignment: .leading, spacing: 20) {
             SignalDetailSummary(
                 type: type,
@@ -44,7 +16,7 @@ struct SignalDetailBottomSheet: View {
                 title: title,
                 impact: impact
             )
-            SignalDetailEvidenceSection(evidence: evidence, expandedIDs: $expandedEvidenceIDs)
+            SignalDetailEvidenceSection(evidence: evidence)
             MomensTextBox(text: minsuMessage)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,11 +63,17 @@ private struct SignalDetailBottomSheetPreview: View {
                             items: []
                         )
                     ],
-                    minsuMessage: "내용이 들어갈 공간입니다",
+                    minsuMessage: "내용이 들어갈 공간입니다"
+                )
+                .padding(.horizontal, 16)
+            } footer: {
+                SignalDetailActions(
                     onDelete: {},
                     onMarkReviewed: {},
                     onRegisterTask: {}
                 )
+                .padding(.horizontal, 16)
+                .padding(.vertical, 20)
             }
     }
 }

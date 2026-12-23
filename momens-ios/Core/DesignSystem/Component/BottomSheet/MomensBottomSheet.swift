@@ -6,20 +6,50 @@ extension View {
         showsDragHandle: Bool = true,
         @ViewBuilder content: @escaping () -> some View
     ) -> some View {
+        momensBottomSheet(
+            isPresented: isPresented,
+            showsDragHandle: showsDragHandle,
+            content: content,
+            footer: { EmptyView() }
+        )
+    }
+
+    /// `content`가 화면보다 길면 스크롤되고, `footer`는 항상 시트 하단에 고정됩니다.
+    func momensBottomSheet(
+        isPresented: Binding<Bool>,
+        showsDragHandle: Bool = true,
+        @ViewBuilder content: @escaping () -> some View,
+        @ViewBuilder footer: @escaping () -> some View
+    ) -> some View {
         modifier(
             MomensBottomSheetModifier(
                 isPresented: isPresented,
                 showsDragHandle: showsDragHandle,
-                sheetContent: content
+                sheetContent: content,
+                sheetFooter: footer
             )
         )
     }
 }
 
-private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
+private struct MomensBottomSheetModifier<SheetContent: View, SheetFooter: View>: ViewModifier {
     @Binding var isPresented: Bool
     let showsDragHandle: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
+    @ViewBuilder let sheetFooter: () -> SheetFooter
+
+    @State private var contentHeight: CGFloat = 0
+    @State private var footerHeight: CGFloat = 0
+
+    private var handleHeight: CGFloat {
+        showsDragHandle ? MomensDragHandle.height : 0
+    }
+
+    // detent 높이는 하단 safe area를 제외한 값이므로 safe area를 더하지 않습니다.
+    private var detents: Set<PresentationDetent> {
+        guard contentHeight > 0 else { return [.medium] }
+        return [.height((handleHeight + contentHeight + footerHeight).rounded(.up))]
+    }
 
     private static func clearFocus() {
         UIApplication.shared.sendAction(
@@ -31,62 +61,48 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.overlay {
-            GeometryReader { geometry in
-                ZStack(alignment: .bottom) {
-                    if isPresented {
-                        MomensColor.black.opacity(0.4)
-                            .ignoresSafeArea()
-                            .onTapGesture { dismiss() }
-                            .transition(.opacity)
+        content.sheet(isPresented: $isPresented) {
+            VStack(spacing: 0) {
+                // 시트 높이에 영향받지 않도록 스크롤 안쪽의 콘텐츠 높이를 측정합니다.
+                ScrollView {
+                    sheetContent()
+                        .frame(maxWidth: .infinity)
+                        .onGeometryChange(
+                            for: CGFloat.self,
+                            of: { $0.size.height },
+                            action: { contentHeight = $0 }
+                        )
+                }
+                .scrollBounceBehavior(.basedOnSize)
 
-                        sheetContent()
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, showsDragHandle ? MomensDragHandle.height : 0)
-                            .background(alignment: .top) {
-                                ZStack(alignment: .top) {
-                                    MomensColor.white
+                sheetFooter()
+                    .frame(maxWidth: .infinity)
+                    .onGeometryChange(
+                        for: CGFloat.self,
+                        of: { $0.size.height },
+                        action: { footerHeight = $0 }
+                    )
+            }
+            .padding(.top, handleHeight)
+            .contentShape(.rect)
+            .onTapGesture {
+                Task { @MainActor in
+                    Self.clearFocus()
+                }
+            }
+            .presentationDetents(detents)
+            .presentationDragIndicator(.hidden)
+            .presentationCornerRadius(20)
+            .presentationBackground(alignment: .top) {
+                ZStack(alignment: .top) {
+                    MomensColor.white
 
-                                    if showsDragHandle {
-                                        MomensDragHandle()
-                                            .contentShape(Rectangle())
-                                            .gesture(
-                                                DragGesture(minimumDistance: 20)
-                                                    .onEnded { value in
-                                                        if value.translation.height > 80 {
-                                                            dismiss()
-                                                        }
-                                                    }
-                                            )
-                                    }
-                                }
-                            }
-                            .clipShape(
-                                UnevenRoundedRectangle(
-                                    topLeadingRadius: 20,
-                                    topTrailingRadius: 20
-                                )
-                            )
-                            .background(alignment: .bottom) {
-                                MomensColor.white
-                                    .frame(height: geometry.safeAreaInsets.bottom)
-                                    .offset(y: geometry.safeAreaInsets.bottom)
-                            }
-                            .compositingGroup()
-                            .transition(.move(edge: .bottom))
-                            .zIndex(1)
+                    if showsDragHandle {
+                        MomensDragHandle()
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .allowsHitTesting(isPresented)
         }
-        .animation(.easeInOut(duration: 0.3), value: isPresented)
-    }
-
-    private func dismiss() {
-        Self.clearFocus()
-        isPresented = false
     }
 }
 
@@ -97,8 +113,7 @@ private struct MomensDragHandle: View {
         Capsule()
             .fill(MomensColor.gray100)
             .frame(width: 73, height: 3)
-            .padding(.top, 16)
-            .padding(.bottom, 16)
+            .padding(.vertical, 16)
     }
 }
 
