@@ -23,6 +23,8 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
 
     @State private var dragOffset: CGFloat = 0
     @State private var sheetHeight: CGFloat = 0
+    @State private var isMounted = false
+    @State private var presentationID = UUID()
     @State private var isShown = false
     @State private var isDismissing = false
     private let presentationAnimation = Animation.spring(duration: 0.45, bounce: 0)
@@ -41,7 +43,7 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
         content.overlay {
             GeometryReader { geometry in
                 ZStack(alignment: .bottom) {
-                    if isPresented {
+                    if isMounted {
                         MomensColor.black.opacity(0.4)
                             .ignoresSafeArea()
                             .onTapGesture { dismissAnimated(hiddenOffset: hiddenOffset(in: geometry)) }
@@ -53,15 +55,18 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onChange(of: isPresented, initial: true) { _, presented in
+                    if presented {
+                        presentationID = UUID()
+                        isDismissing = false
+                        dragOffset = 0
+                        isMounted = true
+                    } else if isMounted {
+                        dismissAnimated(hiddenOffset: hiddenOffset(in: geometry))
+                    }
+                }
             }
-            .allowsHitTesting(isPresented)
-        }
-        .onChange(of: isPresented) { _, presented in
-            if !presented {
-                isShown = false
-                dragOffset = 0
-                isDismissing = false
-            }
+            .allowsHitTesting(isMounted)
         }
     }
 
@@ -133,15 +138,18 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
 
     private func dismissAnimated(hiddenOffset: CGFloat) {
         guard !isDismissing else { return }
+        let dismissingPresentationID = presentationID
         Self.clearFocus()
         withAnimation(dismissalAnimation, completionCriteria: .removed) {
             dragOffset = hiddenOffset
             isDismissing = true
         } completion: {
+            guard presentationID == dismissingPresentationID else { return }
             var transaction = Transaction(animation: nil)
             transaction.disablesAnimations = true
             withTransaction(transaction) {
                 isPresented = false
+                isMounted = false
                 isShown = false
                 dragOffset = 0
                 isDismissing = false
