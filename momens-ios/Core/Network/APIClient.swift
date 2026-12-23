@@ -5,6 +5,8 @@ import OSLog
 nonisolated final class APIClient: Sendable {
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "momens-ios", category: "Network")
 
+    private static let apiVersion = "1"
+
     private let baseURL: String
     private let session: Session
     private let authInterceptor: AuthInterceptor
@@ -62,6 +64,7 @@ nonisolated final class APIClient: Sendable {
 
         var urlRequest = URLRequest(url: url)
         urlRequest.method = endPoint.method
+        urlRequest.setValue(Self.apiVersion, forHTTPHeaderField: "API-Version")
 
         if let body = endPoint.body {
             urlRequest.httpBody = try JSONEncoder.momens.encode(body)

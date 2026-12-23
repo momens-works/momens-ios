@@ -13,12 +13,7 @@ nonisolated enum SignInAPI: EndPoint {
         }
     }
 
-    var method: HTTPMethod {
-        switch self {
-        case .googleToken, .refresh:
-            .post
-        }
-    }
+    var method: HTTPMethod { .post }
 
     var body: (any Encodable)? {
         switch self {
