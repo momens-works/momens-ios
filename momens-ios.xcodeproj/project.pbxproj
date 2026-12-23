@@ -38,6 +38,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C10000000000000000000001 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		C10000000000000000000002 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		2444EA493052D2050008B8AE /* momens-ios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "momens-ios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000001 /* momens-iosTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "momens-iosTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000002 /* AppCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -185,9 +187,19 @@
 			name = "Recovered References";
 			sourceTree = "<group>";
 		};
+		C10000000000000000000003 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C10000000000000000000001 /* Debug.xcconfig */,
+				C10000000000000000000002 /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		2444EA403052D2050008B8AE = {
 			isa = PBXGroup;
 			children = (
+				C10000000000000000000003 /* Config */,
 				2444EA4B3052D2050008B8AE /* momens-ios */,
 				B10000000000000000000007 /* momens-iosTests */,
 				2444EA4A3052D2050008B8AE /* Products */,
@@ -563,6 +575,7 @@
 		};
 		2444EA553052D2060008B8AE /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C10000000000000000000001 /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -596,6 +609,7 @@
 		};
 		2444EA563052D2060008B8AE /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C10000000000000000000002 /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
