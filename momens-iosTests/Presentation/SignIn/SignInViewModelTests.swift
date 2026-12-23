@@ -42,7 +42,7 @@ final class SignInViewModelTests: XCTestCase {
     func testCancelReturnsToEmptyWithoutSideEffect() async {
         let repository = FakeSignInRepository()
         let viewModel = makeViewModel(
-            launcher: FakeGoogleSignInLauncher(result: .failure(GoogleSignInError.cancelled)),
+            launcher: FakeGoogleSignInLauncher(result: .failure(SocialSignInError.cancelled)),
             repository: repository,
             hasSeenOnboarding: false
         )

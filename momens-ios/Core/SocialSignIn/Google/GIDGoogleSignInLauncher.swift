@@ -15,10 +15,12 @@ struct GIDGoogleSignInLauncher: GoogleSignInLauncher {
         do {
             let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presentingViewController)
             guard let idToken = result.user.idToken?.tokenString else {
-                throw GoogleSignInError.missingIdToken
+                throw SocialSignInError.missingCredential
             }
             return idToken
         } catch let error as GoogleSignInError {
+            throw error
+        } catch let error as SocialSignInError {
             throw error
         } catch {
             throw Self.mapError(error)
@@ -46,7 +48,7 @@ struct GIDGoogleSignInLauncher: GoogleSignInLauncher {
         return value
     }
 
-    private static func mapError(_ error: Error) -> GoogleSignInError {
+    private static func mapError(_ error: Error) -> SocialSignInError {
         if let signInError = error as? GIDSignInError, signInError.code == .canceled {
             return .cancelled
         }

@@ -29,7 +29,7 @@ final class SignInViewModel {
             try await signInRepository.signInWithGoogle(idToken: idToken)
             uiState = .success(())
             sideEffect.send(onboardingStore.hasSeenOnboarding() ? .navigateToSignal : .navigateToOnboarding)
-        } catch GoogleSignInError.cancelled {
+        } catch SocialSignInError.cancelled {
             uiState = .empty
         } catch {
             uiState = .failure
