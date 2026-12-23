@@ -23,6 +23,7 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
 
     @State private var dragOffset: CGFloat = 0
     @State private var sheetHeight: CGFloat = 0
+    @State private var isShown = false
     @State private var isDismissing = false
     private let presentationAnimation = Animation.spring(duration: 0.45, bounce: 0)
     private let dismissalAnimation = Animation.spring(duration: 0.3, bounce: 0)
@@ -44,11 +45,9 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
                         MomensColor.black.opacity(0.4)
                             .ignoresSafeArea()
                             .onTapGesture { dismissAnimated(hiddenOffset: hiddenOffset(in: geometry)) }
-                            .opacity(isDismissing ? 0 : 1)
-                            .transition(.opacity)
+                            .opacity(isShown && !isDismissing ? 1 : 0)
 
                         sheet(in: geometry)
-                            .transition(.move(edge: .bottom))
                             .zIndex(1)
                     }
                 }
@@ -56,9 +55,9 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
             }
             .allowsHitTesting(isPresented)
         }
-        .animation(isPresented ? presentationAnimation : dismissalAnimation, value: isPresented)
         .onChange(of: isPresented) { _, presented in
-            if presented {
+            if !presented {
+                isShown = false
                 dragOffset = 0
                 isDismissing = false
             }
@@ -69,6 +68,9 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
         let bottomInset = geometry.safeAreaInsets.bottom
 
         return sheetContent()
+            .transaction(value: isShown) { transaction in
+                transaction.animation = nil
+            }
             .frame(maxWidth: .infinity)
             .padding(.top, showsDragHandle ? MomensDragHandle.height : 0)
             .background(alignment: .top) {
@@ -98,9 +100,14 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
             .onGeometryChange(
                 for: CGFloat.self,
                 of: { $0.size.height },
-                action: { sheetHeight = $0 }
+                action: { height in
+                    sheetHeight = height
+                    if isPresented && !isShown {
+                        withAnimation(presentationAnimation) { isShown = true }
+                    }
+                }
             )
-            .offset(y: dragOffset)
+            .offset(y: isShown ? dragOffset : geometry.size.height)
     }
 
     private func hiddenOffset(in geometry: GeometryProxy) -> CGFloat {
@@ -132,6 +139,7 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
             transaction.disablesAnimations = true
             withTransaction(transaction) {
                 isPresented = false
+                isShown = false
                 dragOffset = 0
                 isDismissing = false
             }
