@@ -146,7 +146,7 @@ struct SignalCard: View {
                 Text(summary)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MomensNoEffectButtonStyle())
     }
 }
 ```
@@ -601,6 +601,8 @@ extension UiState {
 ## 11. Prefer Design System Components
 
 Before styling SwiftUI controls directly, check existing project components for UI such as Button, TextField, Header, Tag, Loading, Snackbar, and BottomSheet.
+
+For a Momens button without a tap effect, use `.buttonStyle(MomensNoEffectButtonStyle())` instead of `.buttonStyle(.plain)`. Reuse `MomensButton` or another design system button when its appearance fits.
 
 For bottom sheets, use the shared Momens bottom sheet component (built on `.sheet` + `.presentationDetents`) instead of configuring `.sheet` per screen.
 
