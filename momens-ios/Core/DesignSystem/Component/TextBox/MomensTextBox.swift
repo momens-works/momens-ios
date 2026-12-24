@@ -8,9 +8,11 @@ struct MomensTextBox: View {
     var isArrow = false
     var onTap: (() -> Void)?
     var minTouchHeight: CGFloat = 44
+    var tintColor: Color?
 
     private var textColor: Color {
-        switch (color, size) {
+        if let tintColor { return tintColor }
+        return switch (color, size) {
         case (.blue, .default), (.blue, .large):
             MomensColor.primary100
         default:
@@ -44,7 +46,7 @@ struct MomensTextBox: View {
                     .renderingMode(.template)
                     .resizable()
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(MomensColor.primary100)
+                    .foregroundStyle(tintColor ?? MomensColor.primary100)
             }
 
             Text(text)

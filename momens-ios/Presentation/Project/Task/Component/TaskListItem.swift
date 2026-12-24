@@ -21,10 +21,10 @@ struct TaskListItem: View {
 
                         HStack(spacing: 6) {
                             if let displayRole = item.displayRole {
-                                TaskListTag(text: displayRole.withAdditionalCount(item.roles.count))
+                                MomensLabel(text: displayRole.withAdditionalCount(item.roles.count), style: .list)
                             }
 
-                            TaskListTag(text: item.assignee ?? "미지정")
+                            MomensLabel(text: item.assignee ?? "미지정", style: .list)
                         }
                     }
 
@@ -46,19 +46,6 @@ struct TaskListItem: View {
             .momensShadow(MomensEffect.uiShadow)
         }
         .buttonStyle(MomensNoEffectButtonStyle())
-    }
-}
-
-private struct TaskListTag: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .momensFont(.bodyM12)
-            .foregroundStyle(MomensColor.gray700)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(MomensColor.gray100, in: .rect(cornerRadius: 4))
     }
 }
 
