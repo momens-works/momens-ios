@@ -1,23 +1,11 @@
 import SwiftUI
 
-enum MomensSignalSortType: CaseIterable, Hashable {
-    case minsuUrgency
-    case newest
-    case oldest
-
-    var title: String {
-        switch self {
-        case .minsuUrgency: "민수 시급도순"
-        case .newest: "최신순"
-        case .oldest: "오래된 순"
-        }
-    }
-}
-
 struct SignalSortBottomSheet: View {
-    let selectedSort: MomensSignalSortType
-    let onSelect: (MomensSignalSortType) -> Void
+    let selectedSort: SignalSortType
+    let onSelect: (SignalSortType) -> Void
     let onDismiss: () -> Void
+
+    private let sortOptions: [SignalSortType] = [.minsuUrgency, .newestFirst, .oldestFirst]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -25,7 +13,7 @@ struct SignalSortBottomSheet: View {
                 .momensFont(.bodyB16)
                 .foregroundStyle(MomensColor.black)
             VStack(spacing: 8) {
-                ForEach(MomensSignalSortType.allCases, id: \.self) { sort in
+                ForEach(sortOptions, id: \.self) { sort in
                     sortButton(sort)
                 }
             }
@@ -33,7 +21,7 @@ struct SignalSortBottomSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func sortButton(_ sort: MomensSignalSortType) -> some View {
+    private func sortButton(_ sort: SignalSortType) -> some View {
         let isSelected = selectedSort == sort
 
         return Button {
@@ -57,7 +45,7 @@ struct SignalSortBottomSheet: View {
 
 private struct SignalSortBottomSheetPreview: View {
     @State private var isPresented = true
-    @State private var selectedSort: MomensSignalSortType = .newest
+    @State private var selectedSort: SignalSortType = .newestFirst
 
     var body: some View {
         MomensColor.uiBackground
