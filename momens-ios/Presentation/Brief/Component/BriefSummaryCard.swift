@@ -18,16 +18,16 @@ struct BriefSummaryCard: View {
 
             VStack(spacing: 4) {
                 HStack {
-                    label(
+                    summaryLabel(
                         "목표",
-                        value: targetDate ?? "미지정",
+                        value: targetDate ?? "-",
                         labelColor: MomensColor.gray100,
                         valueColor: MomensColor.primary10
                     )
 
                     Spacer()
 
-                    label(
+                    summaryLabel(
                         "진행률",
                         value: "\(progressPercent)%",
                         labelColor: MomensColor.white,
@@ -38,14 +38,16 @@ struct BriefSummaryCard: View {
                 BriefProgressBar(progress: progress)
             }
 
-            MomensTextBox(text: summary ?? "목표가 입력되지 않았습니다", iconAssetName: nil)
+            MomensTextBox(text: summary ?? "목적이 입력되지 않았습니다", iconAssetName: nil)
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(MomensColor.primary100, in: .rect(cornerRadius: 8))
     }
 
-    private func label(_ title: String, value: String, labelColor: Color, valueColor: Color) -> some View {
+    private func summaryLabel(_ title: String, value: String, labelColor: Color, valueColor: Color) -> some View {
         HStack(spacing: 2) {
             Text(title)
                 .foregroundStyle(labelColor)

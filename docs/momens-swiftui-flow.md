@@ -56,7 +56,7 @@ final class SignalViewModel {
 
 ### DIContainer 예시
 
-`DIContainer.swift`에는 공용 의존성(네트워크 클라이언트, 저장소, Repository)을 `lazy var`로 둡니다. Swift extension에는 저장 프로퍼티를 추가할 수 없어서, 기능별 `DIContainer+Feature.swift`에는 ViewModel 생성 함수만 둡니다.
+`DIContainer.swift`에는 공용 의존성(네트워크 클라이언트, 저장소, Repository)을 `lazy var`로 두고, 같은 파일 아래에 기능별 `// MARK: - Feature` extension으로 ViewModel 생성 함수를 모읍니다. Swift extension에는 저장 프로퍼티를 추가할 수 없어서, `lazy var`는 클래스 본문에 두고 `makeXxxViewModel()` 함수만 extension에 둡니다.
 
 ```swift
 // App/DI/DIContainer.swift
@@ -70,7 +70,8 @@ final class DIContainer {
     )
 }
 
-// App/DI/DIContainer+Signal.swift
+// MARK: - Signal
+
 extension DIContainer {
     func makeSignalViewModel() -> SignalViewModel {
         SignalViewModel(repository: signalRepository)
@@ -433,9 +434,9 @@ onNavigateToProject(projectId)  // XxxView 안, 보통 SideEffect 처리부
 새 파일은 기존 기능별 구조를 따릅니다. 폴더 이름은 PascalCase입니다. 경로는 레포 루트 기준이고, 소스 루트는 `momens-ios/`입니다.
 
 ```text
-momens-ios/Presentation/{Feature}/XxxView.swift
-momens-ios/Presentation/{Feature}/XxxScreen.swift
-momens-ios/Presentation/{Feature}/XxxViewModel.swift
+momens-ios/Presentation/{Feature}/View/XxxView.swift
+momens-ios/Presentation/{Feature}/View/XxxScreen.swift
+momens-ios/Presentation/{Feature}/ViewModel/XxxViewModel.swift
 momens-ios/Presentation/{Feature}/State/XxxContract.swift      // XxxUiState + XxxSideEffect
 momens-ios/Presentation/{Feature}/Component/
 momens-ios/Presentation/{Feature}/Model/                        // XxxUiModel, toUiModel()
@@ -454,15 +455,15 @@ momens-ios/Data/{Feature}/Remote/DataSourceImpl/
 momens-ios/Data/{Feature}/Model/
 momens-ios/Data/{Feature}/Repository/
 momens-ios/Data/{Feature}/RepositoryImpl/
-momens-ios/App/DI/                                              // DIContainer, DIContainer+Feature
+momens-ios/App/DI/                                              // DIContainer (공용 의존성 + 기능별 makeXxxViewModel)
 momens-ios/Resources/                                           // Assets.xcassets
 ```
 
 `Project`는 `Task`, `TaskDetail`, `TaskEdit`을 하위 기능으로 묶습니다(`Presentation/Project/Task/...`, `Data/Project/Task/...`). 프로젝트 공용 이동 코드는 `Presentation/Project/Navigation/`에 둡니다.
 
-Android와 달리 기능별 `di/` 폴더가 없습니다. 의존성 연결은 `App/DI/`(`DIContainer.swift` + 기능별 `DIContainer+Feature.swift`)에 두고, Route enum은 각 기능의 `Presentation/{Feature}/Navigation/`에 둡니다.
+Android와 달리 기능별 `di/` 폴더가 없습니다. 의존성 연결은 `App/DI/`(`DIContainer.swift` 한 파일, ViewModel 생성 함수는 기능별 `// MARK: - Feature` extension으로 구분)에 두고, Route enum은 각 기능의 `Presentation/{Feature}/Navigation/`에 둡니다.
 
-ViewModel은 기능 폴더 바로 아래에 둡니다. `ViewModel/` 폴더를 따로 만들지 않습니다.
+`XxxView`와 `XxxScreen`은 `View/`에, ViewModel은 `ViewModel/`에 둡니다. 기능 폴더 바로 아래에는 Swift 파일을 두지 않습니다.
 
 기능 전용 컴포넌트는 해당 기능의 `Component/`에 둡니다.
 

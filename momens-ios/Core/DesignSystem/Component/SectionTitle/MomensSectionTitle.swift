@@ -1,3 +1,4 @@
+import DeveloperToolsSupport
 import SwiftUI
 
 struct MomensSectionTitle: View {
@@ -5,6 +6,7 @@ struct MomensSectionTitle: View {
     let style: MomensSectionTitleStyle
     let detail: String?
     private let iconAssetName: String?
+    private let iconAsset: ImageResource?
 
     init(
         _ text: String,
@@ -15,6 +17,7 @@ struct MomensSectionTitle: View {
         self.style = style
         self.detail = detail
         iconAssetName = nil
+        iconAsset = nil
     }
 
     init(
@@ -26,6 +29,19 @@ struct MomensSectionTitle: View {
         style = .bold
         self.detail = detail
         self.iconAssetName = iconAssetName
+        iconAsset = nil
+    }
+
+    init(
+        _ text: String,
+        detail: String? = nil,
+        iconAsset: ImageResource
+    ) {
+        self.text = text
+        style = .bold
+        self.detail = detail
+        iconAssetName = nil
+        self.iconAsset = iconAsset
     }
 
     private var typography: MomensTypography {
@@ -55,6 +71,16 @@ struct MomensSectionTitle: View {
                     .scaledToFit()
                     .foregroundStyle(MomensColor.primary100)
                     .frame(width: 24, height: 24)
+            }
+
+            if let iconAsset {
+                Image(iconAsset)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(MomensColor.primary100)
+                    .frame(width: 24, height: 24)
+                    .accessibilityHidden(true)
             }
 
             Text(text)

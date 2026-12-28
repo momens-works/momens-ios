@@ -10,8 +10,8 @@ enum MomensStatusEditType: String, CaseIterable, Hashable {
     var label: String {
         switch self {
         case .backlog: "백로그"
-        case .todo: "투두"
-        case .inProgress: "진행중"
+        case .todo: "할 일"
+        case .inProgress: "진행 중"
         case .done: "완료"
         case .canceled: "취소"
         }

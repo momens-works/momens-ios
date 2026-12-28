@@ -35,7 +35,7 @@ final class SignalViewModel {
 
 ### DIContainer Example
 
-`DIContainer.swift` holds the shared dependencies (network client, storage, repositories) as `lazy var`s. Swift extensions cannot add stored properties, so each feature adds only its ViewModel factory in `DIContainer+Feature.swift`.
+`DIContainer.swift` holds the shared dependencies (network client, storage, repositories) as `lazy var`s, followed by the ViewModel factory functions grouped per feature with `// MARK: - Feature` extensions in the same file. Swift extensions cannot add stored properties, so the `lazy var`s stay in the class body and only the `makeXxxViewModel()` functions go in the extensions.
 
 ```swift
 // App/DI/DIContainer.swift
@@ -49,7 +49,8 @@ final class DIContainer {
     )
 }
 
-// App/DI/DIContainer+Signal.swift
+// MARK: - Signal
+
 extension DIContainer {
     func makeSignalViewModel() -> SignalViewModel {
         SignalViewModel(repository: signalRepository)
@@ -412,9 +413,9 @@ onNavigateToProject(projectId)  // inside XxxView, usually from a SideEffect
 New files should follow the existing feature structure. Folder names use PascalCase. Paths are relative to the repository root. The source root is `momens-ios/`.
 
 ```text
-momens-ios/Presentation/{Feature}/XxxView.swift
-momens-ios/Presentation/{Feature}/XxxScreen.swift
-momens-ios/Presentation/{Feature}/XxxViewModel.swift
+momens-ios/Presentation/{Feature}/View/XxxView.swift
+momens-ios/Presentation/{Feature}/View/XxxScreen.swift
+momens-ios/Presentation/{Feature}/ViewModel/XxxViewModel.swift
 momens-ios/Presentation/{Feature}/State/XxxContract.swift      // XxxUiState + XxxSideEffect
 momens-ios/Presentation/{Feature}/Component/
 momens-ios/Presentation/{Feature}/Model/                        // XxxUiModel, toUiModel()
@@ -433,15 +434,15 @@ momens-ios/Data/{Feature}/Remote/DataSourceImpl/
 momens-ios/Data/{Feature}/Model/
 momens-ios/Data/{Feature}/Repository/
 momens-ios/Data/{Feature}/RepositoryImpl/
-momens-ios/App/DI/                                              // DIContainer, DIContainer+Feature
+momens-ios/App/DI/                                              // DIContainer (shared dependencies + makeXxxViewModel per feature)
 momens-ios/Resources/                                           // Assets.xcassets
 ```
 
 `Project` groups `Task`, `TaskDetail`, and `TaskEdit` as sub-features (`Presentation/Project/Task/...`, `Data/Project/Task/...`). Shared project navigation lives in `Presentation/Project/Navigation/`.
 
-Unlike Android, dependency wiring does not live in a per-feature `di/` folder. It goes in `App/DI/` (`DIContainer.swift` plus one `DIContainer+Feature.swift` per feature). Route enums stay with their feature in `Presentation/{Feature}/Navigation/`.
+Unlike Android, dependency wiring does not live in a per-feature `di/` folder. It goes in `App/DI/` (a single `DIContainer.swift`; ViewModel factories are grouped per feature with `// MARK: - Feature` extensions). Route enums stay with their feature in `Presentation/{Feature}/Navigation/`.
 
-Put the ViewModel at the feature folder root. Do not create a separate `ViewModel/` folder.
+Put `XxxView` and `XxxScreen` together in `View/`, and the ViewModel in `ViewModel/`. Do not leave Swift files at the feature folder root.
 
 Feature-specific components should be placed in the feature `Component/` folder.
 

@@ -5,7 +5,23 @@ struct AppRootView: View {
     let container: DIContainer
 
     var body: some View {
-        // Splash flow will be connected with its feature implementation.
-        MainTabView(container: container)
+        switch appCoordinator.state {
+        case .splash:
+            SplashView(
+                viewModel: container.makeSplashViewModel(),
+                onNavigateToSignIn: appCoordinator.moveToSignIn,
+                onNavigateToSignal: appCoordinator.moveToMain
+            )
+
+        case .signIn:
+            SignInView(
+                viewModel: container.makeSignInViewModel(),
+                onNavigateToOnboarding: appCoordinator.moveToOnboarding,
+                onNavigateToSignal: appCoordinator.moveToMain
+            )
+
+        case .onboarding, .main:
+            MainTabView(container: container)
+        }
     }
 }
