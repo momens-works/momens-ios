@@ -23,7 +23,7 @@ struct BriefScreen: View {
                         )
                     }
 
-                    BriefSignalSummary(count: uiState.signalCount, summary: uiState.signalSummary)
+                    BriefSignalSummary(count: uiState.signalSummary.totalCount, summary: uiState.signalSummary.summary)
 
                     BriefCurrentPriority(priorities: uiState.priorities)
                 }
@@ -37,5 +37,5 @@ struct BriefScreen: View {
 }
 
 #Preview("BriefScreen") {
-    BriefScreen(uiState: .sample, onProfileTap: {})
+    BriefScreen(uiState: .fake, onProfileTap: {})
 }
