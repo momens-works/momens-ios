@@ -18,3 +18,7 @@ struct BriefView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 }
+
+#Preview("BriefView") {
+    BriefView(viewModel: BriefViewModel())
+}
