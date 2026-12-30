@@ -23,7 +23,7 @@ struct BriefScreen: View {
                         )
                     }
 
-                    BriefSignalSummary(count: uiState.signalCount, content: uiState.signalSummary)
+                    BriefSignalSummary(count: uiState.signalCount, summary: uiState.signalSummary)
 
                     BriefCurrentPriority(priorities: uiState.priorities)
                 }
