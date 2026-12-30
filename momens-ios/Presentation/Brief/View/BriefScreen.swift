@@ -3,6 +3,9 @@ import SwiftUI
 struct BriefScreen: View {
     let uiState: BriefUiState
     let onProfileTap: () -> Void
+    let onFilterTap: (MomensSignalFilterType) -> Void
+    let onSummaryExpandedChange: (Bool) -> Void
+    let onSummaryLoadMore: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,7 +26,24 @@ struct BriefScreen: View {
                         )
                     }
 
-                    BriefSignalSummary(count: uiState.signalSummary.totalCount, summary: uiState.signalSummary.summary)
+                    VStack(alignment: .leading, spacing: 16) {
+                        BriefSignalSummary(
+                            count: uiState.signalSummary.totalCount,
+                            summary: uiState.signalSummary.summary
+                        )
+
+                        BriefSignalFilterSummary(
+                            selectedFilterType: uiState.signalSummary.selectedFilterType,
+                            filters: uiState.signalSummary.filters,
+                            summaries: uiState.signalSummary.items,
+                            hasMoreSummaries: uiState.signalSummary.hasMore,
+                            canLoadMoreSummaries: uiState.signalSummary.hasNextPage,
+                            isSummaryExpanded: uiState.signalSummary.isExpanded,
+                            onFilterTap: onFilterTap,
+                            onSummaryExpandedChange: onSummaryExpandedChange,
+                            onSummaryLoadMore: onSummaryLoadMore
+                        )
+                    }
 
                     BriefCurrentPriority(priorities: uiState.priorities)
                 }
@@ -37,5 +57,11 @@ struct BriefScreen: View {
 }
 
 #Preview("BriefScreen") {
-    BriefScreen(uiState: .fake, onProfileTap: {})
+    BriefScreen(
+        uiState: .fake,
+        onProfileTap: {},
+        onFilterTap: { _ in },
+        onSummaryExpandedChange: { _ in },
+        onSummaryLoadMore: {}
+    )
 }

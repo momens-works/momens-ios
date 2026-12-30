@@ -8,7 +8,13 @@ struct BriefView: View {
     }
 
     var body: some View {
-        BriefScreen(uiState: viewModel.uiState, onProfileTap: {})
-            .toolbar(.hidden, for: .navigationBar)
+        BriefScreen(
+            uiState: viewModel.uiState,
+            onProfileTap: {},
+            onFilterTap: viewModel.selectSignalFilter,
+            onSummaryExpandedChange: viewModel.setSignalSummaryExpanded,
+            onSummaryLoadMore: viewModel.loadMoreSignalSummary
+        )
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
