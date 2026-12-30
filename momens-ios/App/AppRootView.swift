@@ -20,7 +20,13 @@ struct AppRootView: View {
                 onNavigateToSignal: appCoordinator.moveToMain
             )
 
-        case .onboarding, .main:
+        case .onboarding:
+            OnboardingView(
+                viewModel: container.makeOnboardingViewModel(),
+                onNavigateToSignal: appCoordinator.moveToMain
+            )
+
+        case .main:
             MainTabView(container: container)
         }
     }
