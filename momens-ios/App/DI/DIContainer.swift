@@ -15,3 +15,11 @@ extension DIContainer {
         SignInViewModel()
     }
 }
+
+// MARK: - Brief
+
+extension DIContainer {
+    func makeBriefViewModel() -> BriefViewModel {
+        BriefViewModel()
+    }
+}
