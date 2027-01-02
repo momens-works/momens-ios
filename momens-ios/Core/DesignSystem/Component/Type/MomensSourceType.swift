@@ -7,7 +7,7 @@ enum MomensSourceType: CaseIterable, Equatable {
     var text: String {
         switch self {
         case .slack: "슬랙"
-        case .github: "깃헙"
+        case .github: "Github"
         case .figma: "피그마"
         case .file: "파일"
         }

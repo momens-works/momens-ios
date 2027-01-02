@@ -21,11 +21,14 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     let showsDragHandle: Bool
     @ViewBuilder let sheetContent: () -> SheetContent
 
+    @State private var dragOffset: CGFloat = 0
     @State private var sheetHeight: CGFloat = 0
-
-    private var detents: Set<PresentationDetent> {
-        sheetHeight > 0 ? [.height(sheetHeight)] : [.medium]
-    }
+    @State private var isMounted = false
+    @State private var presentationID = UUID()
+    @State private var isShown = false
+    @State private var isDismissing = false
+    private let presentationAnimation = Animation.spring(duration: 0.45, bounce: 0)
+    private let dismissalAnimation = Animation.spring(duration: 0.3, bounce: 0)
 
     private static func clearFocus() {
         UIApplication.shared.sendAction(
@@ -37,33 +40,120 @@ private struct MomensBottomSheetModifier<SheetContent: View>: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: $isPresented) {
-            sheetContent()
-                .frame(maxWidth: .infinity)
-                .padding(.top, showsDragHandle ? MomensDragHandle.height : 0)
-                .contentShape(.rect)
-                .onTapGesture {
-                    Task { @MainActor in
-                        Self.clearFocus()
-                    }
-                }
-                .onGeometryChange(
-                    for: CGFloat.self,
-                    of: { $0.size.height + $0.safeAreaInsets.bottom },
-                    action: { sheetHeight = $0 }
-                )
-                .presentationDetents(detents)
-                .presentationDragIndicator(.hidden)
-                .presentationCornerRadius(20)
-                .presentationBackground(alignment: .top) {
-                    ZStack(alignment: .top) {
-                        MomensColor.white
+        content.overlay {
+            GeometryReader { geometry in
+                ZStack(alignment: .bottom) {
+                    if isMounted {
+                        MomensColor.black.opacity(0.4)
+                            .ignoresSafeArea()
+                            .onTapGesture { dismissAnimated(hiddenOffset: hiddenOffset(in: geometry)) }
+                            .opacity(isShown && !isDismissing ? 1 : 0)
+                            .animation(presentationAnimation, value: isShown)
 
-                        if showsDragHandle {
-                            MomensDragHandle()
-                        }
+                        sheet(in: geometry)
+                            .zIndex(1)
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onChange(of: isPresented, initial: true) { _, presented in
+                    if presented {
+                        presentationID = UUID()
+                        isDismissing = false
+                        dragOffset = 0
+                        isMounted = true
+                    } else if isMounted {
+                        dismissAnimated(hiddenOffset: hiddenOffset(in: geometry))
+                    }
+                }
+            }
+            .allowsHitTesting(isMounted)
+        }
+    }
+
+    private func sheet(in geometry: GeometryProxy) -> some View {
+        let bottomInset = geometry.safeAreaInsets.bottom
+
+        return sheetContent()
+            .frame(maxWidth: .infinity)
+            .padding(.top, showsDragHandle ? MomensDragHandle.height : 0)
+            .background(alignment: .top) {
+                ZStack(alignment: .top) {
+                    MomensColor.white
+
+                    if showsDragHandle {
+                        MomensDragHandle()
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            .gesture(dragGesture(hiddenOffset: hiddenOffset(in: geometry)))
+                    }
+                }
+            }
+            .clipShape(
+                UnevenRoundedRectangle(
+                    topLeadingRadius: 20,
+                    topTrailingRadius: 20
+                )
+            )
+            .background(alignment: .bottom) {
+                MomensColor.white
+                    .frame(height: bottomInset)
+                    .offset(y: bottomInset)
+            }
+            .compositingGroup()
+            .onGeometryChange(
+                for: CGFloat.self,
+                of: { $0.size.height },
+                action: { sheetHeight = $0 }
+            )
+            .offset(y: isShown ? dragOffset : geometry.size.height)
+            .animation(presentationAnimation, value: isShown)
+            .task {
+                do {
+                    try await Task.sleep(for: .milliseconds(30))
+                } catch {
+                    return
+                }
+                guard isPresented && !isDismissing else { return }
+                isShown = true
+            }
+    }
+
+    private func hiddenOffset(in geometry: GeometryProxy) -> CGFloat {
+        sheetHeight > 0 ? sheetHeight + geometry.safeAreaInsets.bottom : geometry.size.height
+    }
+
+    private func dragGesture(hiddenOffset: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .global)
+            .onChanged { value in
+                dragOffset = max(0, value.translation.height)
+            }
+            .onEnded { value in
+                if value.translation.height > 80 || value.predictedEndTranslation.height > 200 {
+                    dismissAnimated(hiddenOffset: hiddenOffset)
+                } else {
+                    withAnimation(dismissalAnimation) { dragOffset = 0 }
+                }
+            }
+    }
+
+    private func dismissAnimated(hiddenOffset: CGFloat) {
+        guard !isDismissing else { return }
+        let dismissingPresentationID = presentationID
+        Self.clearFocus()
+        withAnimation(dismissalAnimation, completionCriteria: .removed) {
+            dragOffset = hiddenOffset
+            isDismissing = true
+        } completion: {
+            guard presentationID == dismissingPresentationID else { return }
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                isPresented = false
+                isMounted = false
+                isShown = false
+                dragOffset = 0
+                isDismissing = false
+            }
         }
     }
 }
@@ -75,7 +165,8 @@ private struct MomensDragHandle: View {
         Capsule()
             .fill(MomensColor.gray100)
             .frame(width: 73, height: 3)
-            .padding(.vertical, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 16)
     }
 }
 

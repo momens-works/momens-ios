@@ -32,13 +32,13 @@ struct MomensModal: View {
             }
 
             HStack(spacing: 8) {
-                MomensCtaButton(action: onCancel, type: .cancel) {
+                MomensCtaButton(action: onCancel, type: .cancel, verticalPadding: 12, horizontalPadding: 4) {
                     Text(cancelText)
                         .foregroundStyle(MomensColor.white)
                         .momensFont(.bodyB16)
                 }
 
-                MomensCtaButton(action: onConfirm) {
+                MomensCtaButton(action: onConfirm, verticalPadding: 12, horizontalPadding: 4) {
                     Text(confirmText)
                         .foregroundStyle(MomensColor.white)
                         .momensFont(.bodyB16)
