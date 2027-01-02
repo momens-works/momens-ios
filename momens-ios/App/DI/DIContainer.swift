@@ -15,3 +15,11 @@ extension DIContainer {
         SignInViewModel()
     }
 }
+
+// MARK: - Onboarding
+
+extension DIContainer {
+    func makeOnboardingViewModel() -> OnboardingViewModel {
+        OnboardingViewModel()
+    }
+}
