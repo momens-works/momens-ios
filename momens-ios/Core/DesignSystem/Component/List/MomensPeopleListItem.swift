@@ -6,9 +6,11 @@ struct MomensPeopleListItem: View {
     var profileImageUrl: String?
 
     var isSelected = false
+    var isHighlighted = false
     var showsProfile = true
 
     var onDeleteClick: (() -> Void)?
+    var onSelectClick: (() -> Void)?
     var onClick: () -> Void = {}
 
     private var profileURL: URL? {
@@ -47,10 +49,15 @@ struct MomensPeopleListItem: View {
                     .fixedSize()
                     .accessibilityLabel("\(text) 삭제")
                     .padding(.trailing, 10)
+            } else if let onSelectClick {
+                MomensButton(text: "선택", action: onSelectClick, type: .white)
+                    .fixedSize()
+                    .accessibilityLabel("\(text) 선택")
+                    .padding(.trailing, 10)
             }
         }
         .background(
-            isSelected ? MomensColor.primary10 : MomensColor.white,
+            isSelected || isHighlighted ? MomensColor.primary10 : MomensColor.white,
             in: .rect(cornerRadius: 8)
         )
     }
