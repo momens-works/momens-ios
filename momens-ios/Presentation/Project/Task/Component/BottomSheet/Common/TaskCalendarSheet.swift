@@ -13,22 +13,15 @@ struct TaskCalendarSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    TaskBottomSheetHeader(title: title)
+            ViewThatFits(in: .vertical) {
+                sheetContent
 
-                    MomensCalendar(
-                        month: month,
-                        selectionMode: selectionMode,
-                        selection: selection,
-                        onSelectionChange: onSelectionChange,
-                        onMonthChange: onMonthChange,
-                        today: today
-                    )
+                ScrollView {
+                    sheetContent
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
 
             TaskBottomSheetActions(
                 resetTitle: "미지정",
@@ -36,6 +29,21 @@ struct TaskCalendarSheet: View {
                 onApply: onApply
             )
             .padding(.horizontal, 4)
+        }
+    }
+
+    private var sheetContent: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            TaskBottomSheetHeader(title: title)
+
+            MomensCalendar(
+                month: month,
+                selectionMode: selectionMode,
+                selection: selection,
+                onSelectionChange: onSelectionChange,
+                onMonthChange: onMonthChange,
+                today: today
+            )
         }
     }
 }

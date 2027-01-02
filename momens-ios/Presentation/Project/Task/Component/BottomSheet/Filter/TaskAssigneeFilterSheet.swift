@@ -17,44 +17,52 @@ struct TaskAssigneeFilterSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    TaskBottomSheetHeader(title: "담당자 필터")
+            ViewThatFits(in: .vertical) {
+                sheetContent
 
-                    VStack(alignment: .leading, spacing: 20) {
-                        searchControls
-
-                        if isSearching {
-                            VStack(alignment: .leading, spacing: 20) {
-                                Text("검색 결과")
-                                    .momensFont(.bodyB14)
-                                    .foregroundStyle(MomensColor.gray700)
-                                if searchResults.isEmpty {
-                                    Text("검색 결과가 없습니다.")
-                                        .momensFont(.bodyM14)
-                                        .foregroundStyle(MomensColor.gray600)
-                                } else {
-                                    assigneeList(searchResults, showsDelete: false)
-                                }
-                            }
-                        } else if !selection.assignees.isEmpty {
-                            VStack(alignment: .leading, spacing: 20) {
-                                Text("선택한 담당자")
-                                    .momensFont(.bodyB14)
-                                    .foregroundStyle(MomensColor.gray700)
-                                assigneeList(selection.assignees, showsDelete: true)
-                            }
-                        }
-
-                    }
+                ScrollView {
+                    sheetContent
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
 
             if !isSearching {
                 TaskBottomSheetActions(onReset: onReset, onApply: onApply)
                     .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private var sheetContent: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            TaskBottomSheetHeader(title: "담당자 필터")
+
+            VStack(alignment: .leading, spacing: 20) {
+                searchControls
+
+                if isSearching {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text("검색 결과")
+                            .momensFont(.bodyB14)
+                            .foregroundStyle(MomensColor.gray700)
+                        if searchResults.isEmpty {
+                            Text("검색 결과가 없습니다.")
+                                .momensFont(.bodyM14)
+                                .foregroundStyle(MomensColor.gray600)
+                        } else {
+                            assigneeList(searchResults, showsDelete: false)
+                        }
+                    }
+                } else if !selection.assignees.isEmpty {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text("선택한 담당자")
+                            .momensFont(.bodyB14)
+                            .foregroundStyle(MomensColor.gray700)
+                        assigneeList(selection.assignees, showsDelete: true)
+                    }
+                }
+
             }
         }
     }

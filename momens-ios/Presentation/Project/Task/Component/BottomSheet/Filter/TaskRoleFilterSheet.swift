@@ -15,36 +15,44 @@ struct TaskRoleFilterSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    TaskBottomSheetHeader(title: "역할 필터")
+            ViewThatFits(in: .vertical) {
+                sheetContent
 
-                    VStack(alignment: .leading, spacing: 16) {
-                        if !selectedRoles.isEmpty {
-                            VStack(alignment: .leading, spacing: 20) {
-                                Text("선택한 역할")
-                                    .momensFont(.bodyB14)
-                                    .foregroundStyle(MomensColor.gray700)
-                                roleList(selectedRoles, isSelected: true)
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: 20) {
-                            Text("전체")
-                                .momensFont(.bodyB14)
-                                .foregroundStyle(MomensColor.gray700)
-                            roleList(availableRoles, isSelected: false)
-                        }
-                    }
+                ScrollView {
+                    sheetContent
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
 
             TaskBottomSheetActions(
                 onReset: onReset,
                 onApply: onApply
             )
             .padding(.horizontal, 4)
+        }
+    }
+
+    private var sheetContent: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            TaskBottomSheetHeader(title: "역할 필터")
+
+            VStack(alignment: .leading, spacing: 16) {
+                if !selectedRoles.isEmpty {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text("선택한 역할")
+                            .momensFont(.bodyB14)
+                            .foregroundStyle(MomensColor.gray700)
+                        roleList(selectedRoles, isSelected: true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("전체")
+                        .momensFont(.bodyB14)
+                        .foregroundStyle(MomensColor.gray700)
+                    roleList(availableRoles, isSelected: false)
+                }
+            }
         }
     }
 
