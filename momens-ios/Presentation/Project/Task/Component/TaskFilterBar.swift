@@ -52,7 +52,7 @@ struct TaskFilterBar: View {
                 TaskFilterAssigneeUiModel(id: "1", name: "강채원"),
                 TaskFilterAssigneeUiModel(id: "2", name: "혜민")
             ]),
-            .role(["Design", "iOS"]),
+            .role([.design, .frontend]),
             .dueDate(.range(
                 CalendarDay(year: 2026, month: 12, day: 19)...CalendarDay(year: 2026, month: 12, day: 25)
             )),

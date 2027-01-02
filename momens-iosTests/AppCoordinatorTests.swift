@@ -35,6 +35,71 @@ final class AppCoordinatorTests: XCTestCase {
     }
 }
 
+// MARK: - Task sheet height regressions
+
+@MainActor
+final class TaskSheetLayoutTests: XCTestCase {
+    func testEmptyAssigneeSheetUsesContentHeight() async {
+        let sheet = makeAssigneeSheet(results: [], isSearching: false)
+        let size = UIHostingController(rootView: sheet).sizeThatFits(in: CGSize(width: 360, height: 700))
+        XCTAssertLessThan(size.height, 400)
+    }
+
+    func testRoleSheetDoesNotFillAvailableHeight() async {
+        let sheet = TaskRoleFilterSheet(
+            roles: TaskRole.allCases,
+            selectedRoles: [],
+            highlightedRoles: [],
+            onRoleSelect: { _ in },
+            onRoleRemove: { _ in },
+            onReset: {},
+            onApply: {}
+        )
+        let size = UIHostingController(rootView: sheet).sizeThatFits(in: CGSize(width: 360, height: 800))
+        XCTAssertLessThan(size.height, 650)
+    }
+
+    func testLongSearchResultsFitInsideAvailableHeight() async {
+        let people = (1...100).map { TaskFilterAssigneeUiModel(id: "\($0)", name: "구성원 \($0)") }
+        let sheet = makeAssigneeSheet(results: people, isSearching: true)
+        let size = UIHostingController(rootView: sheet).sizeThatFits(in: CGSize(width: 360, height: 500))
+        XCTAssertLessThanOrEqual(size.height, 500)
+        XCTAssertGreaterThan(size.height, 300)
+    }
+
+    func testCalendarSheetUsesContentHeight() async {
+        let sheet = TaskDueDateFilterSheet(
+            month: CalendarMonth(year: 2027, month: 1),
+            selection: .empty,
+            onMonthChange: { _ in },
+            onSelectionChange: { _ in },
+            onUnassigned: {},
+            onApply: {}
+        )
+        let size = UIHostingController(rootView: sheet).sizeThatFits(in: CGSize(width: 360, height: 900))
+        XCTAssertLessThan(size.height, 800)
+    }
+
+    private func makeAssigneeSheet(
+        results: [TaskFilterAssigneeUiModel], isSearching: Bool
+    ) -> TaskAssigneeFilterSheet {
+        TaskAssigneeFilterSheet(
+            query: "",
+            searchResults: results,
+            selection: .init(),
+            currentUser: nil,
+            isSearching: isSearching,
+            onQueryChange: { _ in },
+            onSearch: {},
+            onAssigneeSelect: { _ in },
+            onAssigneeRemove: { _ in },
+            onUnassignedTap: {},
+            onReset: {},
+            onApply: {}
+        )
+    }
+}
+
 // MARK: - Completion rule input regressions
 
 final class TaskEditCompletionRuleInputTests: XCTestCase {
