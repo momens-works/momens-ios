@@ -1,45 +1,24 @@
-enum TaskFilterKind: CaseIterable, Hashable {
-    case assignee
-    case role
-    case dueDate
-    case priority
-
-    var label: String {
-        switch self {
-        case .assignee: "담당자"
-        case .role: "역할"
-        case .dueDate: "마감일"
-        case .priority: "우선순위"
-        }
-    }
-}
-
-struct TaskFilterAssigneeUiModel: Identifiable, Equatable {
-    let id: String
-    let name: String
-}
-
 struct TaskFilterUiModel: Equatable {
     let kind: TaskFilterKind
     private let selection: Selection
 
     private enum Selection: Equatable {
-        case assignee([TaskFilterAssigneeUiModel])
-        case role([String])
-        case dueDate(CalendarSelection)
+        case assignee([TaskFilterAssigneeUiModel], includesUnassigned: Bool)
+        case role([TaskRole])
+        case dueDate(CalendarSelection, isUnassigned: Bool)
         case priority([MomensImportantStatusLevel])
     }
 
-    static func assignee(_ values: [TaskFilterAssigneeUiModel]) -> Self {
-        Self(kind: .assignee, selection: .assignee(values))
+    static func assignee(_ values: [TaskFilterAssigneeUiModel], includesUnassigned: Bool = false) -> Self {
+        Self(kind: .assignee, selection: .assignee(values, includesUnassigned: includesUnassigned))
     }
 
-    static func role(_ values: [String]) -> Self {
+    static func role(_ values: [TaskRole]) -> Self {
         Self(kind: .role, selection: .role(values))
     }
 
-    static func dueDate(_ value: CalendarSelection) -> Self {
-        Self(kind: .dueDate, selection: .dueDate(value))
+    static func dueDate(_ value: CalendarSelection, isUnassigned: Bool = false) -> Self {
+        Self(kind: .dueDate, selection: .dueDate(isUnassigned ? .empty : value, isUnassigned: isUnassigned))
     }
 
     static func priority(_ values: [MomensImportantStatusLevel]) -> Self {
@@ -55,20 +34,26 @@ struct TaskFilterUiModel: Equatable {
 
     var isSelected: Bool {
         switch selection {
-        case .assignee(let assignees): !assignees.isEmpty
+        case .assignee(let assignees, let includesUnassigned): !assignees.isEmpty || includesUnassigned
         case .role(let roles): !roles.isEmpty
-        case .dueDate(let selection): selection != .empty
+        case .dueDate(let selection, let isUnassigned): selection != .empty || isUnassigned
         case .priority(let levels): !levels.isEmpty
         }
     }
 
     var displayText: String {
         switch selection {
-        case .assignee(let assignees):
-            assignees.first?.name.withAdditionalCount(assignees.count) ?? kind.label
+        case .assignee(let assignees, let includesUnassigned):
+            if let first = assignees.first {
+                first.name.withAdditionalCount(assignees.count + (includesUnassigned ? 1 : 0))
+            } else {
+                includesUnassigned ? "미지정" : kind.label
+            }
         case .role(let roles):
-            roles.first?.withAdditionalCount(roles.count) ?? kind.label
-        case .dueDate(let selection):
+            roles.first?.title.withAdditionalCount(roles.count) ?? kind.label
+        case .dueDate(_, isUnassigned: true):
+            "미지정"
+        case .dueDate(let selection, isUnassigned: false):
             switch selection {
             case .empty:
                 kind.label
