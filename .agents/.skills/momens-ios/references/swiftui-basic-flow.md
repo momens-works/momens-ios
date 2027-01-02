@@ -140,7 +140,7 @@ struct SignalCard: View {
                 Text(summary)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MomensNoEffectButtonStyle())
     }
 }
 ```

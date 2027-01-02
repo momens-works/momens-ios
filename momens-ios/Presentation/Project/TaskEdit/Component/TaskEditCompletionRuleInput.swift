@@ -150,3 +150,27 @@ struct TaskEditCompletionRuleInput: UIViewRepresentable {
         }
     }
 }
+
+#Preview("Completion Input - Empty") {
+    @Previewable @State var text = ""
+    @Previewable @State var isFocused = false
+
+    TaskEditCompletionRuleInput(text: $text, isFocused: $isFocused)
+        .frame(width: 280)
+        .padding(20)
+}
+
+#Preview("Completion Input - 50 Character Limit") {
+    @Previewable @State var text = String(repeating: "완료 기준 ", count: 8) + "확인"
+    @Previewable @State var isFocused = false
+
+    VStack(alignment: .leading, spacing: 12) {
+        TaskEditCompletionRuleInput(text: $text, isFocused: $isFocused)
+
+        Text("\(text.count)/\(TaskEditCompletionRuleInput.maximumCount)")
+            .momensFont(.bodyM12)
+            .foregroundStyle(MomensColor.gray300)
+    }
+    .frame(width: 280)
+    .padding(20)
+}

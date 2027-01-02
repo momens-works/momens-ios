@@ -63,13 +63,14 @@ Always follow these rules:
 11. Separate View, Screen, and Component responsibilities.
 12. Create ViewModels through `DIContainer` and own them with `@State` in the View layer.
 13. Use the Momens design system before raw SwiftUI colors, fonts, and controls.
-14. Use `#Preview` with fake UiState or sample models.
-15. Do not use real ViewModel, Repository, DIContainer, or Network in Preview.
-16. Make UI models `struct`s that conform to `Equatable` (and `Identifiable` when listed).
-17. Use stable `id`s in `ForEach`, `List`, and lazy stacks.
-18. Avoid exposing DTO (API response) models directly to UI.
-19. Handle Loading, Success, Failure states clearly.
-20. Follow SwiftLint formatting.
+14. Use `MomensNoEffectButtonStyle()` instead of `.buttonStyle(.plain)` for Momens buttons that should have no tap effect.
+15. Use `#Preview` with fake UiState or sample models.
+16. Do not use real ViewModel, Repository, DIContainer, or Network in Preview.
+17. Make UI models `struct`s that conform to `Equatable` (and `Identifiable` when listed).
+18. Use stable `id`s in `ForEach`, `List`, and lazy stacks.
+19. Avoid exposing DTO (API response) models directly to UI.
+20. Handle Loading, Success, Failure states clearly.
+21. Follow SwiftLint formatting.
 
 ---
 

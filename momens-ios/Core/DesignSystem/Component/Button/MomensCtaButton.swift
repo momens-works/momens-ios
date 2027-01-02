@@ -13,7 +13,7 @@ struct MomensCtaButton<Content: View>: View {
         switch type {
         case .default:
             return MomensColor.primary100
-        case .login:
+        case .login, .delete:
             return MomensColor.white
         case .cancel:
             return MomensColor.gray300
@@ -50,6 +50,12 @@ struct MomensCtaButton<Content: View>: View {
         MomensCtaButton(action: {}, type: .cancel, content: {
             Text("text")
                 .foregroundStyle(MomensColor.gray700)
+                .momensFont(.bodyB16)
+        })
+
+        MomensCtaButton(action: {}, type: .delete, content: {
+            Text("태스크 삭제")
+                .foregroundStyle(MomensColor.gray400)
                 .momensFont(.bodyB16)
         })
 

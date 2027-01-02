@@ -44,8 +44,7 @@ struct TaskDetailFileListItem: View {
             .background(MomensColor.gray100, in: RoundedRectangle(cornerRadius: 8))
             .contentShape(RoundedRectangle(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(MomensNoEffectButtonStyle())
     }
 
     private var textContent: some View {
@@ -58,7 +57,6 @@ struct TaskDetailFileListItem: View {
                 Text(role)
 
                 MomensDot(color: MomensColor.gray400)
-                    .accessibilityHidden(true)
 
                 Text(displayedCategory)
             }
